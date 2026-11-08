@@ -1,16 +1,20 @@
 #include "Logger.hpp"
 
 #include <array>
+#include <fstream>
 #include <print>
 #include <regex>
 
+#include "Clock.hpp"
 #include "Core/HelperFunctions.hpp"
+#include "Core/Renderer.hpp"
+#include "Managers/ResourceManager.hpp"
 
 
 using namespace bae;
 
 
-void Logger::Initialize(const LogVerbosity verbosity)
+void Logger::Initialize(const std::string& gameName, const LogVerbosity verbosity)
 {
     if(m_bIsInitialized)
     {
@@ -20,6 +24,11 @@ void Logger::Initialize(const LogVerbosity verbosity)
 
     m_bIsInitialized = true;
     m_LogVerbosity   = verbosity;
+
+
+    CreateLogFile(gameName);
+
+    // PrintToLogFile(); 
 }
 
 void Logger::LogCustom(const std::string& message, const std::string& prefix, const Color& color,
@@ -33,9 +42,10 @@ void Logger::LogCustom(const std::string& message, const std::string& prefix, co
 
     PrintLog(message, prefix, color, location);
 
-    // TODO: Add logic
     if(bPrintToFile)
-        return;
+    {
+        PrintToLogFile(message, prefix, location);
+    }
 }
 
 void Logger::LogFatal(const std::string& message, const std::source_location& location)
@@ -45,8 +55,13 @@ void Logger::LogFatal(const std::string& message, const std::source_location& lo
         return;
     }
 
-    PrintLog(message, LogVerbosity::Fatal, location);
-    // TODO: Add log file logic
+    constexpr auto verbosity = LogVerbosity::Fatal;
+    if(m_LogVerbosity >= verbosity)
+    {
+        PrintLog(message, verbosity, location);
+    }
+
+    PrintToLogFile(message, verbosity, location);
 }
 
 
@@ -57,8 +72,13 @@ void Logger::LogError(const std::string& message, const std::source_location& lo
         return;
     }
 
-    PrintLog(message, LogVerbosity::Error, location);
-    // TODO: Add log file logic
+    constexpr auto verbosity = LogVerbosity::Error;
+    if(m_LogVerbosity >= verbosity)
+    {
+        PrintLog(message, verbosity, location);
+    }
+
+    PrintToLogFile(message, verbosity, location);
 }
 
 void Logger::LogWarning(const std::string& message, const std::source_location& location)
@@ -68,8 +88,13 @@ void Logger::LogWarning(const std::string& message, const std::source_location& 
         return;
     }
 
-    PrintLog(message, LogVerbosity::Warning, location);
-    // TODO: Add log file logic
+    constexpr auto verbosity = LogVerbosity::Warning;
+    if(m_LogVerbosity >= verbosity)
+    {
+        PrintLog(message, verbosity, location);
+    }
+
+    PrintToLogFile(message, verbosity, location);
 }
 
 void Logger::LogSuccess(const std::string& message, const std::source_location& location)
@@ -79,8 +104,13 @@ void Logger::LogSuccess(const std::string& message, const std::source_location& 
         return;
     }
 
-    PrintLog(message, LogVerbosity::Success, location);
-    // TODO: Add log file logic
+    constexpr auto verbosity = LogVerbosity::Success;
+    if(m_LogVerbosity >= verbosity)
+    {
+        PrintLog(message, verbosity, location);
+    }
+
+    PrintToLogFile(message, verbosity, location);
 }
 
 void Logger::LogNormal(const std::string& message, const std::source_location& location)
@@ -90,8 +120,13 @@ void Logger::LogNormal(const std::string& message, const std::source_location& l
         return;
     }
 
-    PrintLog(message, LogVerbosity::Normal, location);
-    // TODO: Add log file logic
+    constexpr auto verbosity = LogVerbosity::Normal;
+    if(m_LogVerbosity >= verbosity)
+    {
+        PrintLog(message, verbosity, location);
+    }
+
+    PrintToLogFile(message, verbosity, location);
 }
 
 void Logger::LogVerbose(const std::string& message, const std::source_location& location)
@@ -101,8 +136,13 @@ void Logger::LogVerbose(const std::string& message, const std::source_location& 
         return;
     }
 
-    PrintLog(message, LogVerbosity::Verbose, location);
-    // TODO: Add log file logic
+    constexpr auto verbosity = LogVerbosity::Verbose;
+    if(m_LogVerbosity >= verbosity)
+    {
+        PrintLog(message, verbosity, location);
+    }
+
+    PrintToLogFile(message, verbosity, location);
 }
 
 void Logger::LogVeryVerbose(const std::string& message, const std::source_location& location)
@@ -112,8 +152,13 @@ void Logger::LogVeryVerbose(const std::string& message, const std::source_locati
         return;
     }
 
-    PrintLog(message, LogVerbosity::VeryVerbose, location);
-    // TODO: Add log file logic
+    constexpr LogVerbosity verbosity = LogVerbosity::VeryVerbose;
+    if(m_LogVerbosity >= verbosity)
+    {
+        PrintLog(message, verbosity, location);
+    }
+
+    PrintToLogFile(message, verbosity, location);
 }
 
 Color Logger::GetVerbosityColor(const LogVerbosity verbosity)
@@ -125,14 +170,20 @@ Color Logger::GetVerbosityColor(const LogVerbosity verbosity)
 
     if(!m_VerbosityData.contains(verbosity))
     {
-        PrintLoggerError("VerbosityData doesn't contain the specified verbosity");
+        const std::string errorMessage = "VerbosityData doesn't contain the specified verbosity";
+        PrintLog(errorMessage, m_LoggerErrorPrefix, m_LoggerErrorColor, std::source_location::current());
+        PrintToLogFile(errorMessage, m_LoggerErrorPrefix, std::source_location::current());
+
         return m_LoggerErrorColor;
     }
 
     const auto verbosityDataIt = m_VerbosityData.find(verbosity);
     if(verbosityDataIt == m_VerbosityData.end())
     {
-        PrintLoggerError("Failed to find verbosity color in verbosityData Element");
+        const std::string errorMessage = "Failed to find verbosity color in verbosityData Element";
+        PrintLog(errorMessage, m_LoggerErrorPrefix, m_LoggerErrorColor, std::source_location::current());
+        PrintToLogFile(errorMessage, m_LoggerErrorPrefix, std::source_location::current());
+
         return m_LoggerErrorColor;
     }
 
@@ -149,14 +200,20 @@ std::string_view Logger::GetVerbosityPrefix(const LogVerbosity verbosity)
 
     if(!m_VerbosityData.contains(verbosity))
     {
-        PrintLoggerError("VerbosityData doesn't contain the specified verbosity");
+        const std::string errorMessage = "VerbosityData doesn't contain the specified verbosity";
+        PrintLog(errorMessage, m_LoggerErrorPrefix, m_LoggerErrorColor, std::source_location::current());
+        PrintToLogFile(errorMessage, m_LoggerErrorPrefix, std::source_location::current());
+
         return m_LoggerErrorPrefix;
     }
 
     const auto verbosityDataIt = m_VerbosityData.find(verbosity);
     if(verbosityDataIt == m_VerbosityData.end())
     {
-        PrintLoggerError("Failed to find verbosity color in verbosityData Element");
+        const std::string errorMessage = "Failed to find verbosity prefix in verbosityData Element";
+        PrintLog(errorMessage, m_LoggerErrorPrefix, m_LoggerErrorColor, std::source_location::current());
+        PrintToLogFile(errorMessage, m_LoggerErrorPrefix, std::source_location());
+
         return m_LoggerErrorPrefix;
     }
 
@@ -191,31 +248,28 @@ LogVerbosity Logger::GetLogVerbosity()
 
 void Logger::DebugPrintAllColors()
 {
-    std::println();
-    LogCustom("Testing Colors", "CUSTOM", Color::White, false);
-    LogCustom("Testing Colors", "CUSTOM", Color::Black, false);
+    LogCustom("Testing Colors", "CUSTOM", Color::White);
+    LogCustom("Testing Colors", "CUSTOM", Color::Black);
     LogCustom("Testing Colors", "CUSTOM", Color::DarkRed, false);
-    LogCustom("Testing Colors", "CUSTOM", Color::Red, false);
+    LogCustom("Testing Colors", "CUSTOM", Color::Red);
     LogCustom("Testing Colors", "CUSTOM", Color::Green, false);
-    LogCustom("Testing Colors", "CUSTOM", Color::Lime, false);
+    LogCustom("Testing Colors", "CUSTOM", Color::Lime);
     LogCustom("Testing Colors", "CUSTOM", Color::LightGreen, false);
-    LogCustom("Testing Colors", "CUSTOM", Color::DarkGreen, false);
+    LogCustom("Testing Colors", "CUSTOM", Color::DarkGreen);
     LogCustom("Testing Colors", "CUSTOM", Color::Blue, false);
-    LogCustom("Testing Colors", "CUSTOM", Color::Yellow, false);
+    LogCustom("Testing Colors", "CUSTOM", Color::Yellow);
     LogCustom("Testing Colors", "CUSTOM", Color::Orange, false);
-    LogCustom("Testing Colors", "CUSTOM", Color::Magenta, false);
+    LogCustom("Testing Colors", "CUSTOM", Color::Magenta);
     LogCustom("Testing Colors", "CUSTOM", Color::Cyan, false);
-    LogCustom("Testing Colors", "CUSTOM", Color::Purple, false);
+    LogCustom("Testing Colors", "CUSTOM", Color::Purple);
     LogCustom("Testing Colors", "CUSTOM", Color::Gray, false);
-    LogCustom("Testing Colors", "CUSTOM", Color::DarkGray, false);
+    LogCustom("Testing Colors", "CUSTOM", Color::DarkGray);
     LogCustom("Testing Colors", "CUSTOM", Color::Transparent, false);
-    std::println();
 }
 
 
 void Logger::DebugPrintAllVerbosity()
 {
-    std::println();
     LogFatal("Testing Fatal");
     LogError("Testing Error");
     LogWarning("Testing Warning");
@@ -223,10 +277,9 @@ void Logger::DebugPrintAllVerbosity()
     LogNormal("Testing Normal");
     LogVerbose("Testing Verbose");
     LogVeryVerbose("Testing VeryVerbose");
-    std::println();
 }
 
-std::string Logger::SanitizeFunctionNameSignature(const std::string& functionName)
+std::string Logger::SanitizeFunctionNameSignature(std::string functionName)
 {
     #ifdef _MSC_VER
 
@@ -239,16 +292,21 @@ std::string Logger::SanitizeFunctionNameSignature(const std::string& functionNam
         "__vectorcall"
     };
 
-    std::string normalFunctionName = functionName;
     for(auto msvcCallingConvention : msvcCallingConventions)
     {
-        normalFunctionName = Utils::ReplaceText(normalFunctionName, msvcCallingConvention, "");
+        functionName = Utils::ReplaceText(functionName, msvcCallingConvention, "");
     }
 
-    // replace (void)
-    normalFunctionName = Utils::ReplaceText(normalFunctionName, "(void)", "");
+    if(m_bRemoveLogFunctionParameters)
+    {
+        // Match from the first '(' to the last ')', i.e. the whole parameter list.
+        // The optional leading group keeps "operator()" intact.
+        static const std::regex paramsRegex{ R"((operator\(\))?\(.*\))" };
 
-    return normalFunctionName;
+        functionName = std::regex_replace(functionName, paramsRegex, "$1()");
+    }
+
+    return functionName;
 
     #else
 
@@ -287,7 +345,89 @@ void Logger::PrintLog(const std::string& message, const std::string_view& prefix
     ForceSetConsoleColor(m_LogColor);
 }
 
-void Logger::PrintLoggerError(const std::string& message, const std::source_location& location)
+void Logger::PrintToLogFile(const std::string& message, const LogVerbosity verbosity,
+                            const std::source_location& location)
 {
-    PrintLog(message, m_LoggerErrorPrefix, m_LoggerErrorColor, location);
+    const std::string_view prefix = GetVerbosityPrefix(verbosity);
+    PrintToLogFile(message, prefix, location);
+}
+
+void Logger::PrintToLogFile(const std::string& message, const std::string_view& prefix,
+                            const std::source_location& location)
+{
+    if(!std::filesystem::exists(m_LogFileDirectory / m_LogFileName))
+    {
+        PrintLog("LogFile does not exist after: " + (m_LogFileDirectory / m_LogFileName).string(), LogVerbosity::Error,
+                 std::source_location::current());
+        return;
+    }
+
+
+    std::ofstream logFile(m_LogFileDirectory / m_LogFileName, std::ios::app);
+    if(!logFile.is_open())
+    {
+        PrintLog("File Exists, but file couldn't be opened for some reason", LogVerbosity::Error,
+                 std::source_location::current());
+        return;
+    }
+
+
+    const Clock::TimeFormat currentTime = Clock::GetLocalTimeFormat();
+    const int currentHour               = currentTime.Hour;
+    const int currentMinute             = currentTime.Minute;
+    const int currentSecond             = currentTime.Second;
+
+    const std::string localTimeString = std::format("[{:02}:{:02}:{:02}]",
+                                                    currentHour,
+                                                    currentMinute,
+                                                    currentSecond
+    );
+
+    const std::string logMessage = std::format("{:<20}{:<50} {:<10} {}",
+                                               std::format("[{}]", prefix),
+                                               SanitizeFunctionNameSignature(location.function_name()),
+                                               std::format("Line {}:", location.line()),
+                                               message);
+
+
+    logFile << std::format("{} {}\n", localTimeString, logMessage);
+}
+
+void Logger::CreateLogFile(const std::string& gameName)
+{
+    // Create Log File:
+    // Log + GameName + ISO 8601 (standard time format)
+    // e.g. "Log_GameName-yyyy.mm.dd-Thh.mm.ss.txt", 
+    // The ISO 8601 Time format Thh:mm:ss cannot be used because ':' is not allowed on Windows, so '-' is used instead
+
+    const Clock::TimeFormat currentTimeFormat = Clock::GetLocalTimeFormat();
+
+    const std::string logFileTimeFormat = std::format("{:04}.{:02}.{:02}-T{:02}.{:02}.{:02}",
+                                                      currentTimeFormat.Year,
+                                                      currentTimeFormat.Month,
+                                                      currentTimeFormat.Day,
+                                                      currentTimeFormat.Hour,
+                                                      currentTimeFormat.Minute,
+                                                      currentTimeFormat.Second
+    );
+
+
+    m_LogFileName = std::format("Log_{}-{}.txt",
+                                gameName,
+                                logFileTimeFormat
+    );
+
+    // Create log file directory, if not already existing
+    std::filesystem::create_directories(m_LogFileDirectory);
+
+    const std::filesystem::path logPath{ m_LogFileDirectory / m_LogFileName };
+    std::ofstream logFile(logPath);
+    if(!logFile.is_open())
+    {
+        PrintLog("Failed to create log file, path: " + logPath.string(), LogVerbosity::Error,
+                 std::source_location::current());
+        return;
+    }
+
+    LogVerbose(std::format("Created Log File: {}", m_LogFileName));
 }

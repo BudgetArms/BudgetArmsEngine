@@ -32,10 +32,10 @@ namespace bae
         Logger& operator=(Logger&&)      = delete;
 
 
-        static void Initialize(LogVerbosity verbosity);
+        static void Initialize(const std::string& gameName, LogVerbosity verbosity);
 
         static void LogCustom(const std::string& message, const std::string& prefix, const Color& color,
-                              bool bPrintToFile,
+                              bool bPrintToFile                    = true,
                               const std::source_location& location = std::source_location::current());
 
         static void LogFatal(const std::string& message,
@@ -68,10 +68,13 @@ namespace bae
         static void DebugPrintAllColors();
         static void DebugPrintAllVerbosity();
 
+
+        inline static bool m_bRemoveLogFunctionParameters{ true };
+
     protected:
         Logger() = default;
 
-        [[nodiscard]] static std::string SanitizeFunctionNameSignature(const std::string& functionName);
+        [[nodiscard]] static std::string SanitizeFunctionNameSignature(std::string functionName);
 
         static void ForceSetConsoleColor([[maybe_unused]] const Color& color);
 
@@ -81,14 +84,19 @@ namespace bae
         static void PrintLog(const std::string& message, const std::string_view& prefix, const Color& color,
                              const std::source_location& location);
 
-        static void PrintLoggerError(const std::string& message,
-                                     const std::source_location& location = std::source_location::current());
+        static void PrintToLogFile(const std::string& message, LogVerbosity verbosity,
+                                   const std::source_location& location);
 
+        static void PrintToLogFile(const std::string& message, const std::string_view& prefix,
+                                   const std::source_location& location);
+
+        static void CreateLogFile(const std::string& gameName);
 
         inline static bool m_bIsInitialized{};
         inline static LogVerbosity m_LogVerbosity{ LogVerbosity::Normal };
         inline static Color m_LogColor{ Color::White };
-        inline static std::filesystem::path m_LogFilePath{ "/" };
+        inline static std::filesystem::path m_LogFileDirectory{ "Logs" };
+        inline static std::string m_LogFileName{};
 
         static constexpr Color m_LoggerErrorColor{ Color::Magenta };
         static constexpr std::string_view m_LoggerErrorPrefix{ "LOGGER_ERROR" };
