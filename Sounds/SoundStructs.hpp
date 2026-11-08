@@ -23,7 +23,7 @@ namespace bae
 
         static ActiveSoundID GenerateActiveSoundID()
         {
-            return ActiveSoundID(GetRandomNumber());
+            return ActiveSoundID(Random::GetRandomNumber());
         }
     };
 

@@ -1014,7 +1014,7 @@ ActiveSoundID MixerSoundSystem::Impl::Play(const SoundID soundId) const
     {
         .Type          = SoundEventType::PlaySound,
         .SoundID       = soundId,
-        .ActiveSoundID = ActiveSoundID{ GetRandomNumber() },
+        .ActiveSoundID = ActiveSoundID(Random::GetRandomNumber()),
         .Volume        = 1.f,
     };
 
