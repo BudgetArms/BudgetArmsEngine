@@ -112,10 +112,7 @@ bae::BudgetEngine::BudgetEngine(const Utils::Window& window)
 
 bae::BudgetEngine::~BudgetEngine()
 {
-    if(m_bDebugDestruction)
-    {
-        Logger::LogNormal("");
-    }
+    Logger::LogNormal("Budget Engine Being Destroyed");
     SceneManager::GetInstance().Destroy();
 
     Renderer::GetInstance().Destroy();
@@ -123,11 +120,6 @@ bae::BudgetEngine::~BudgetEngine()
     ServiceLocator::RegisterSoundSystem(std::make_unique<NullSoundSystem>());
     SDL_DestroyWindow(g_Window);
     g_Window = nullptr;
-
-    if(m_bDebugDestruction)
-    {
-        Logger::LogNormal("Quiting SDL");
-    }
 
     SDL_Quit();
 }
@@ -187,7 +179,7 @@ void LogSdlVersion(const std::string& message, const int major, const int minor,
     ss << message << major << "." << minor << "." << patch << "\n";
     OutputDebugString(ss.str().c_str());
     #else
-    std::println("{}{}.{}.{}", message, major, minor, patch);
+    Logger::LogVerbose("{}{}.{}.{}", message, major, minor, patch);
     #endif
 }
 

@@ -29,8 +29,6 @@ namespace bae
         static constexpr float m_MaxFrames{ 2000.f };
         float m_AccumulatedTime{};
 
-        bool m_bDebugDestruction{ false };
-
     private:
         bool m_Quit{};
     };
