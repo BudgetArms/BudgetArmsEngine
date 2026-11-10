@@ -37,6 +37,32 @@
 using namespace bae;
 
 
+namespace
+{
+    // VLD Global RAII Disabler/Enabler 
+    // Hides false positives for SDL's WASAPI/COM allocations while the audio device opens
+    class VldPause
+    {
+    public:
+        VldPause()
+        {
+            #if _DEBUG && __has_include(<vld.h>)
+            VLDGlobalDisable();
+            #endif
+        }
+
+        ~VldPause()
+        {
+            #if _DEBUG && __has_include(<vld.h>)
+            VLDGlobalEnable();
+            #endif
+        }
+
+        VldPause(const VldPause&)            = delete;
+        VldPause& operator=(const VldPause&) = delete;
+    };
+}
+
 namespace bae
 {
     class AudioQueue;
@@ -195,13 +221,18 @@ namespace bae
 AudioQueue::AudioQueue() :
     m_SoundEventBuffer{ m_SoundEventBufferMaxSize }
 {
-    if(!MIX_Init())
     {
-        Logger::LogWarning("Failed to initialize Mixer, Error: " + std::string(SDL_GetError()));
-        return;
+        const VldPause vldPause{};
+        if(!MIX_Init())
+        {
+            Logger::LogWarning("Failed to initialize Mixer, Error: " + std::string(SDL_GetError()));
+            return;
+        }
+
+        m_Mixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);
     }
 
-    m_Mixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);
+
     if(!m_Mixer)
     {
         Logger::LogWarning("Failed to create mixer, Error: " + std::string(SDL_GetError()));
