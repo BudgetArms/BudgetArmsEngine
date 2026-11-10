@@ -1,6 +1,6 @@
 #include "Subject.hpp"
 
-#include "GameObject.hpp"
+#include "Core/GameObject.hpp"
 
 
 using namespace bae;

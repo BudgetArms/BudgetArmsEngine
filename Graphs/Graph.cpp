@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-#include "Connection.hpp"
+#include "Graphs/Connection.hpp"
 
 
 using namespace bae::Graphs;
@@ -256,7 +256,7 @@ void Graph::AddConnection(const int fromNodeId, const int toNodeId)
     AddConnection(std::make_unique<Connection>(fromNodeId, toNodeId));
 }
 
-bool Graph::RemoveConnection(Connection* const connection)
+bool Graph::RemoveConnection(Connection * const connection)
 {
     Connection inverseConnection = connection->GetInverse();
 
