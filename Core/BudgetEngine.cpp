@@ -3,6 +3,8 @@
 #include <vld.h>
 #endif
 
+#include "BudgetEngine.hpp"
+
 // STD includes
 #include <chrono>
 #include <print>
@@ -40,7 +42,6 @@
 
 
 // BudgetArmsEngine includes
-#include "Core/BudgetEngine.hpp"
 #include "Core/EventQueue.hpp"
 #include "Core/HelperFunctions.hpp"
 #include "Core/Logger.hpp"
@@ -81,6 +82,10 @@ bae::BudgetEngine::BudgetEngine(const Utils::Window& window)
         std::terminate();
     }
 
+    // Disabled VLD, because MMDevApi.dll leaking (only on my system for some reason)
+    #if _DEBUG && __has_include(<vld.h>)
+    VLDDisable();   
+    #endif
 
     g_Window = SDL_CreateWindow(
         window.Title.c_str(),
@@ -89,9 +94,20 @@ bae::BudgetEngine::BudgetEngine(const Utils::Window& window)
         SDL_WINDOW_VULKAN
     );
 
+    #if _DEBUG && __has_include(<vld.h>)
+    VLDEnable();
+    #endif
+
     // Trying to create a window again, but now with OpenGL
     if(!g_Window)
     {
+        Logger::LogError("Failed to create SDL Vulkan Window, Error: " + std::string(SDL_GetError()));
+        
+        // Disabled VLD, because MMDevApi.dll leaking (only on my system for some reason)
+        #if _DEBUG && __has_include(<vld.h>)
+        VLDDisable();
+        #endif
+
         g_Window = SDL_CreateWindow(
             window.Title.c_str(),
             window.Width,
@@ -99,9 +115,14 @@ bae::BudgetEngine::BudgetEngine(const Utils::Window& window)
             SDL_WINDOW_OPENGL
         );
 
+        #if _DEBUG && __has_include(<vld.h>)
+        VLDEnable();
+        #endif
+
+
         if(!g_Window)
         {
-            Logger::LogFatal("Failed to create SDL Window, Error: " + std::string(SDL_GetError()));
+            Logger::LogFatal("Failed to create SDL OpenGL Window, Error: " + std::string(SDL_GetError()));
             std::terminate();
         }
     }
