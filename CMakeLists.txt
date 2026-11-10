@@ -21,7 +21,6 @@ endif()
 add_library(${ENGINE_NAME} STATIC
     "Core/BudgetEngine.cpp"
     "Core/Color.hpp"
-    "Core/Clock.cpp"
     "Core/EventListener.hpp"
     "Core/EventQueue.cpp"
     "Core/GameObject.cpp"
