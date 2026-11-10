@@ -35,6 +35,8 @@ add_library(${ENGINE_NAME} STATIC
     "Core/Subject.cpp"
     "Core/Text2D.cpp"
     "Core/Timer.cpp"
+    "Core/TimePoint.cpp"
+    "Core/TimeZone.cpp"
     "Core/Utils.cpp"
 
     "Commands/Command.hpp"
