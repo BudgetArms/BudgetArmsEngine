@@ -7,9 +7,6 @@
 #include "Graphs/Node.hpp"
 
 
-#define FUNCTION_NAME __FUNCTION__
-
-
 namespace bae
 {
     namespace Random

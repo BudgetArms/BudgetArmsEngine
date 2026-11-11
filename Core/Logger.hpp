@@ -1,9 +1,14 @@
 #pragma once
 
+#include <filesystem>
 #include <source_location>
 #include <string>
+#include <unordered_map>
 
-#include "Core/Utils.hpp"
+#include "Core/Color.hpp"
+
+
+#define FUNCTION_NAME __FUNCTION__
 
 
 namespace bae
