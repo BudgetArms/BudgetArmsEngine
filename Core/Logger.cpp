@@ -5,10 +5,8 @@
 #include <print>
 #include <regex>
 
-#include "Clock.hpp"
-#include "Core/HelperFunctions.hpp"
-#include "Core/Renderer.hpp"
-#include "Managers/ResourceManager.hpp"
+#include "Core/TimePoint.hpp"
+#include "Core/Utils.hpp"
 
 
 using namespace bae;
@@ -48,7 +46,7 @@ void Logger::LogCustom(const std::string& message, const std::string& prefix, co
     }
 }
 
-void Logger::LogFatal(const std::string& message, const std::source_location& location)
+void Logger::LogFatal(const std::string& message, const bool bPrintToFile, const std::source_location& location)
 {
     if(!m_bIsInitialized)
     {
@@ -61,11 +59,14 @@ void Logger::LogFatal(const std::string& message, const std::source_location& lo
         PrintLog(message, verbosity, location);
     }
 
-    PrintToLogFile(message, verbosity, location);
+    if(bPrintToFile)
+    {
+        PrintToLogFile(message, verbosity, location);
+    }
 }
 
 
-void Logger::LogError(const std::string& message, const std::source_location& location)
+void Logger::LogError(const std::string& message, const bool bPrintToFile, const std::source_location& location)
 {
     if(!m_bIsInitialized)
     {
@@ -78,10 +79,13 @@ void Logger::LogError(const std::string& message, const std::source_location& lo
         PrintLog(message, verbosity, location);
     }
 
-    PrintToLogFile(message, verbosity, location);
+    if(bPrintToFile)
+    {
+        PrintToLogFile(message, verbosity, location);
+    }
 }
 
-void Logger::LogWarning(const std::string& message, const std::source_location& location)
+void Logger::LogWarning(const std::string& message, bool bPrintToFile, const std::source_location& location)
 {
     if(!m_bIsInitialized)
     {
@@ -94,10 +98,13 @@ void Logger::LogWarning(const std::string& message, const std::source_location& 
         PrintLog(message, verbosity, location);
     }
 
-    PrintToLogFile(message, verbosity, location);
+    if(bPrintToFile)
+    {
+        PrintToLogFile(message, verbosity, location);
+    }
 }
 
-void Logger::LogSuccess(const std::string& message, const std::source_location& location)
+void Logger::LogSuccess(const std::string& message, bool bPrintToFile, const std::source_location& location)
 {
     if(!m_bIsInitialized)
     {
@@ -110,10 +117,13 @@ void Logger::LogSuccess(const std::string& message, const std::source_location& 
         PrintLog(message, verbosity, location);
     }
 
-    PrintToLogFile(message, verbosity, location);
+    if(bPrintToFile)
+    {
+        PrintToLogFile(message, verbosity, location);
+    }
 }
 
-void Logger::LogNormal(const std::string& message, const std::source_location& location)
+void Logger::LogNormal(const std::string& message, bool bPrintToFile, const std::source_location& location)
 {
     if(!m_bIsInitialized)
     {
@@ -126,10 +136,13 @@ void Logger::LogNormal(const std::string& message, const std::source_location& l
         PrintLog(message, verbosity, location);
     }
 
-    PrintToLogFile(message, verbosity, location);
+    if(bPrintToFile)
+    {
+        PrintToLogFile(message, verbosity, location);
+    }
 }
 
-void Logger::LogVerbose(const std::string& message, const std::source_location& location)
+void Logger::LogVerbose(const std::string& message, bool bPrintToFile, const std::source_location& location)
 {
     if(!m_bIsInitialized)
     {
@@ -142,10 +155,13 @@ void Logger::LogVerbose(const std::string& message, const std::source_location& 
         PrintLog(message, verbosity, location);
     }
 
-    PrintToLogFile(message, verbosity, location);
+    if(bPrintToFile)
+    {
+        PrintToLogFile(message, verbosity, location);
+    }
 }
 
-void Logger::LogVeryVerbose(const std::string& message, const std::source_location& location)
+void Logger::LogVeryVerbose(const std::string& message, bool bPrintToFile, const std::source_location& location)
 {
     if(!m_bIsInitialized)
     {
@@ -158,7 +174,10 @@ void Logger::LogVeryVerbose(const std::string& message, const std::source_locati
         PrintLog(message, verbosity, location);
     }
 
-    PrintToLogFile(message, verbosity, location);
+    if(bPrintToFile)
+    {
+        PrintToLogFile(message, verbosity, location);
+    }
 }
 
 Color Logger::GetVerbosityColor(const LogVerbosity verbosity)
@@ -371,16 +390,11 @@ void Logger::PrintToLogFile(const std::string& message, const std::string_view& 
         return;
     }
 
-
-    const Clock::TimeFormat currentTime = Clock::GetLocalTimeFormat();
-    const int currentHour               = currentTime.Hour;
-    const int currentMinute             = currentTime.Minute;
-    const int currentSecond             = currentTime.Second;
-
-    const std::string localTimeString = std::format("[{:02}:{:02}:{:02}]",
-                                                    currentHour,
-                                                    currentMinute,
-                                                    currentSecond
+    const Time::TimeFormat currentTimeFormat = Time::TimePoint::GetLocalTime().GetLocalTimeFormat();
+    const std::string localTimeString        = std::format("[{:02}:{:02}:{:02}]",
+                                                    currentTimeFormat.Hour,
+                                                    currentTimeFormat.Minute,
+                                                    currentTimeFormat.Second
     );
 
     const std::string logMessage = std::format("{:<20}{:<50} {:<10} {}",
@@ -395,14 +409,12 @@ void Logger::PrintToLogFile(const std::string& message, const std::string_view& 
 
 void Logger::CreateLogFile(const std::string& gameName)
 {
-    // Create Log File:
     // Log + GameName + ISO 8601 (standard time format)
     // e.g. "Log_GameName-yyyy.mm.dd-Thh.mm.ss.txt", 
     // The ISO 8601 Time format Thh:mm:ss cannot be used because ':' is not allowed on Windows, so '-' is used instead
 
-    const Clock::TimeFormat currentTimeFormat = Clock::GetLocalTimeFormat();
-
-    const std::string logFileTimeFormat = std::format("{:04}.{:02}.{:02}-T{:02}.{:02}.{:02}",
+    const Time::TimeFormat currentTimeFormat = Time::TimePoint::GetLocalTime().GetLocalTimeFormat();
+    const std::string logFileTimeFormat      = std::format("{:04}.{:02}.{:02}-T{:02}.{:02}.{:02}",
                                                       currentTimeFormat.Year,
                                                       currentTimeFormat.Month,
                                                       currentTimeFormat.Day,

@@ -43,20 +43,20 @@ namespace bae
                               bool bPrintToFile                    = true,
                               const std::source_location& location = std::source_location::current());
 
-        static void LogFatal(const std::string& message,
-                             const std::source_location& location = std::source_location::current());
-        static void LogError(const std::string& message,
-                             const std::source_location& location = std::source_location::current());
-        static void LogWarning(const std::string& message,
-                               const std::source_location& location = std::source_location::current());
-        static void LogSuccess(const std::string& message,
-                               const std::source_location& location = std::source_location::current());
-        static void LogNormal(const std::string& message,
-                              const std::source_location& location = std::source_location::current());
-        static void LogVerbose(const std::string& message,
-                               const std::source_location& location = std::source_location::current());
-        static void LogVeryVerbose(const std::string& message,
-                                   const std::source_location& location = std::source_location::current());
+        static void LogFatal(const std::string& message, bool bPrintToFile = true,
+                             const std::source_location& location          = std::source_location::current());
+        static void LogError(const std::string& message, bool bPrintToFile = true,
+                             const std::source_location& location          = std::source_location::current());
+        static void LogWarning(const std::string& message, bool bPrintToFile = true,
+                               const std::source_location& location          = std::source_location::current());
+        static void LogSuccess(const std::string& message, bool bPrintToFile = true,
+                               const std::source_location& location          = std::source_location::current());
+        static void LogNormal(const std::string& message, bool bPrintToFile = true,
+                              const std::source_location& location          = std::source_location::current());
+        static void LogVerbose(const std::string& message, bool bPrintToFile = true,
+                               const std::source_location& location          = std::source_location::current());
+        static void LogVeryVerbose(const std::string& message, bool bPrintToFile = true,
+                                   const std::source_location& location          = std::source_location::current());
 
 
         [[nodiscard]] static Color GetVerbosityColor(LogVerbosity verbosity);
