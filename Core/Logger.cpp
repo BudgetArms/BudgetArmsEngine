@@ -19,13 +19,13 @@ void Logger::Initialize(const std::string& gameName, const LogVerbosity verbosit
         LogWarning("Logger is already initialized");
         return;
     }
-    
+
     m_LogVerbosity = verbosity;
 
 
     CreateLogFile(gameName);
 
-    // Should be last in function, due to TimeZone/TimePoint recursive loop
+    // Should be done last, since it's only initialized after everything succeeded, and nothing was thrown 
     m_bIsInitialized = true;
 }
 
