@@ -12,11 +12,11 @@
 using namespace bae;
 
 
-void Logger::Initialize(const std::string& gameName, const LogVerbosity verbosity)
+void Logger::Initialize(const std::string& gameName, const LogVerbosity verbosity, const std::source_location& location)
 {
     if(m_bIsInitialized)
     {
-        LogWarning("Logger is already initialized");
+        PrintLog("Logger is already initialized", LogVerbosity::Warning, location);
         return;
     }
 

@@ -38,7 +38,8 @@ namespace bae
         Logger& operator=(Logger&&)      = delete;
 
 
-        static void Initialize(const std::string& gameName, LogVerbosity verbosity);
+        static void Initialize(const std::string& gameName, LogVerbosity verbosity,
+                               const std::source_location& location = std::source_location::current());
 
         static void LogCustom(const std::string& message, const std::string& prefix, const Color& color,
                               bool bPrintToFile                    = true,
