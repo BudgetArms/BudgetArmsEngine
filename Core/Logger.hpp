@@ -15,6 +15,7 @@ namespace bae
 {
     enum class LogVerbosity
     {
+        None,
         Fatal,
         Error,
         Warning,

@@ -38,7 +38,10 @@ void Logger::LogCustom(const std::string& message, const std::string& prefix, co
         return;
     }
 
-    PrintLog(message, prefix, color, location);
+    if(m_LogVerbosity != LogVerbosity::None)
+    {
+        PrintLog(message, prefix, color, location);
+    }
 
     if(bPrintToFile)
     {
