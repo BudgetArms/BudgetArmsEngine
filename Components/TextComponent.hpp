@@ -40,6 +40,9 @@ namespace bae
 
 
         bool m_bIsCenteredAtPosition{ false };
+        
+        inline static std::string m_DefaultFontPath{ "Fonts/Lingua.otf" };
+        inline static int m_DefaultFontSize{ 36 };
 
     private:
         bool m_NeedsUpdate{ true };
