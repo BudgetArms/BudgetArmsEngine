@@ -25,7 +25,7 @@ bae::Utils::Window::Window(const std::string& title, const std::filesystem::path
 
 void bae::Utils::CreateConsole()
 {
-    #ifdef WIN32
+    #if _WIN32
     if(GetConsoleWindow() != nullptr)
     {
         Logger::LogWarning("Console already exists");

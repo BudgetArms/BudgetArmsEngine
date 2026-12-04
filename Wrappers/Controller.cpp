@@ -1,6 +1,6 @@
 ﻿#include "Controller.hpp"
 
-#if WIN32
+#if _WIN32
 #include <Windows.h>
 #include <XInput.h>
 #endif

@@ -14,8 +14,12 @@
 
 
 // External libraries includes
-#if WIN32
+#if _WIN32
+
+#ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
+#endif
+
 #include <Windows.h>
 #endif
 
@@ -84,7 +88,7 @@ bae::BudgetEngine::BudgetEngine(const Utils::Window& window)
 
     // Disabled VLD, because MMDevApi.dll leaking (only on my system for some reason)
     #if _DEBUG && __has_include(<vld.h>)
-    VLDDisable();   
+    VLDDisable();
     #endif
 
     g_Window = SDL_CreateWindow(
@@ -102,7 +106,7 @@ bae::BudgetEngine::BudgetEngine(const Utils::Window& window)
     if(!g_Window)
     {
         Logger::LogError("Failed to create SDL Vulkan Window, Error: " + std::string(SDL_GetError()));
-        
+
         // Disabled VLD, because MMDevApi.dll leaking (only on my system for some reason)
         #if _DEBUG && __has_include(<vld.h>)
         VLDDisable();
@@ -195,7 +199,7 @@ void bae::BudgetEngine::RunOneFrame()
 
 void LogSdlVersion(const std::string& message, const int major, const int minor, const int patch)
 {
-    #if WIN32
+    #if _WIN32
     std::stringstream ss;
     ss << message << major << "." << minor << "." << patch << "\n";
     OutputDebugString(ss.str().c_str());
