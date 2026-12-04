@@ -204,7 +204,7 @@ void LogSdlVersion(const std::string& message, const int major, const int minor,
     ss << message << major << "." << minor << "." << patch << "\n";
     OutputDebugString(ss.str().c_str());
     #else
-    Logger::LogVerbose("{}{}.{}.{}", message, major, minor, patch);
+    bae::Logger::LogVerbose(std::format("{}{}.{}.{}", message, major, minor, patch));
     #endif
 }
 
