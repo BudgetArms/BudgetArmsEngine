@@ -124,7 +124,11 @@ bae::BudgetEngine::BudgetEngine(const Utils::Window& window)
         #endif
 
 
-        if(!g_Window)
+        if(g_Window)
+        {
+            Logger::LogSuccess("Successfully created SDL OpenGL Window");
+        }
+        else
         {
             Logger::LogFatal("Failed to create SDL OpenGL Window, Error: " + std::string(SDL_GetError()));
             std::terminate();
