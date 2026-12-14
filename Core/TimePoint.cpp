@@ -39,7 +39,7 @@ Time::TimePoint Time::TimePoint::GetLocalTime()
 {
     return TimePoint
     {
-        TimeZone(std::chrono::current_zone()->name()),
+        TimeZone::GetLocalTimeZone(),
         Clock::now()
     };
 }
@@ -86,11 +86,19 @@ Time::TimePoint Time::TimePoint::ConvertToUTCTimePoint() const
 
 Time::TimePoint Time::TimePoint::ConvertToLocalTimePoint() const
 {
+    #if HAS_TIME_ZONE
     return TimePoint
     {
         TimeZone(std::chrono::current_zone()->name()),
         m_Time.get_sys_time()
     };
+    #else
+    return TimePoint
+    {
+        TimeZone(TimeZone::m_UTCTimeZoneString),
+        m_Time.get_sys_time()
+    };
+    #endif
 }
 
 bool Time::TimePoint::IsUTCTimeZone() const

@@ -28,12 +28,43 @@ namespace bae::Time
     class TimePoint
     {
     public:
-        using Clock        = std::chrono::system_clock;
-        using Duration     = Clock::duration;
+        using Clock    = std::chrono::system_clock;
+        using Duration = std::chrono::system_clock::duration;
+
+        #if HAS_TIME_ZONE
         using InternalTime = std::chrono::zoned_time<Duration>;
+        #else
+        /*
+         * Stand-in for std::chrono::zoned_time on platforms without a time zone database (see BAE_HAS_TZDB).
+         * Only UTC exists there, so the local time is the same as the sys time.
+         * The member names intentionally mirror zoned_time so TimePoint.cpp is the same for both.
+         */
+        class InternalTime
+        {
+        public:
+            InternalTime(const TimeZone::TimeZoneType* /*timeZone*/,
+                         const std::chrono::sys_time<Duration>& time) noexcept :
+                m_SysTime{ time }
+            {
+            }
+
+            [[nodiscard]] std::chrono::sys_time<Duration> get_sys_time() const noexcept
+            {
+                return m_SysTime;
+            }
+
+            [[nodiscard]] std::chrono::local_time<Duration> get_local_time() const noexcept
+            {
+                return std::chrono::local_time<Duration>{ m_SysTime.time_since_epoch() };
+            }
+
+        private:
+            std::chrono::sys_time<Duration> m_SysTime;
+        };
+        #endif
 
 
-        TimePoint(TimeZone timeZone, Clock::time_point time);
+        explicit TimePoint(TimeZone timeZone, Clock::time_point time);
 
 
         void ChangeTimeZone(const TimeZone& timeZone);
