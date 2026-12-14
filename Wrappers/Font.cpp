@@ -9,7 +9,7 @@
 #include "Core/Logger.hpp"
 
 
-bae::Font::Font(const std::string& fullPath, const float size)
+bae::Font::Font(const std::string& fullPath, const uint8_t size)
 {
     m_Font = TTF_OpenFont(fullPath.c_str(), size);
     if(m_Font == nullptr)

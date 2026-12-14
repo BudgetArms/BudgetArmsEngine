@@ -12,7 +12,7 @@ namespace bae
     class Font final
     {
     public:
-        explicit Font(const std::string& fullPath, float size);
+        explicit Font(const std::string& fullPath, uint8_t size);
         ~Font();
 
         Font(const Font&)            = delete;
