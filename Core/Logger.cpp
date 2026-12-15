@@ -339,6 +339,12 @@ std::string Logger::SanitizeFunctionNameSignature(std::string functionName)
 void Logger::ForceSetConsoleColor([[maybe_unused]] const Color& color)
 {
     #ifndef __EMSCRIPTEN__
+
+    if(!Utils::HasConsole())
+    {
+        return;
+    }
+
     const int r = static_cast<int>(color.R * 255);
     const int g = static_cast<int>(color.G * 255);
     const int b = static_cast<int>(color.B * 255);

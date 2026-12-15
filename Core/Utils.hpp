@@ -37,6 +37,7 @@ namespace bae::Utils
 
 
     void CreateConsole();
+    [[nodiscard]] bool HasConsole();
 
     // Remove Window's ReplaceText Macro
     #ifdef ReplaceText

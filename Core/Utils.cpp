@@ -51,6 +51,19 @@ void bae::Utils::CreateConsole()
     #endif
 }
 
+bool bae::Utils::HasConsole()
+{
+#ifdef __EMSCRIPTEN__
+    return false;
+#endif
+
+#ifdef _WIN32
+    return GetConsoleWindow() != nullptr;
+#else
+    return true;
+#endif
+}
+
 // Remove Window's ReplaceText 
 #ifdef ReplaceText
 #undef ReplaceText
