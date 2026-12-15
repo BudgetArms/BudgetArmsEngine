@@ -15,6 +15,14 @@ Scene::~Scene()
         uObject->Destroy();
     }
 
+    for(const std::unique_ptr<GameObject>& uObject : m_Objects)
+    {
+        if(uObject->IsMarkedForDeletion())
+        {
+            uObject->RemoveParentAndChildren();
+        }
+    }
+
     m_Objects.clear();
 }
 
@@ -48,6 +56,14 @@ void Scene::LateUpdate()
         if(uObject)
         {
             uObject->LateUpdate();
+        }
+    }
+
+    for(const std::unique_ptr<GameObject>& uObject : m_Objects)
+    {
+        if(uObject->IsMarkedForDeletion())
+        {
+            uObject->RemoveParentAndChildren();
         }
     }
 

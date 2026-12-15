@@ -8,6 +8,7 @@
 #include "Core/HelperFunctions.hpp"
 #include "Core/Logger.hpp"
 #include "Core/Renderer.hpp"
+#include "Core/Scene.hpp"
 
 
 using namespace bae;
@@ -31,30 +32,33 @@ GameObject::GameObject(const std::string& name)
 
 GameObject::~GameObject()
 {
-    // my design philosophy:
-    // Shared pointers: reset in LateUpdate if Marked For Deletion
-    // Unique pointers: release in LateUpdate if Marked For Deletion
-
-    // No Object/class should destroy itself.
-
     if(m_bDebugDestruction)
     {
         Logger::LogNormal("Name: " + m_Name);
     }
 
-    if(IsValid(m_Parent))
-    {
-        m_Parent->DetachChild(*this);
-    }
-
     // if it gets deleted with being marked for deletion && it's the project closing; assert
     if(!m_MarkedForDeletion)
     {
-        const std::string errorMessage = "The GameObject \"" + m_Name + "\" was not marked for destruction";
-        Logger::LogWarning(errorMessage);
-        assert(false && (FUNCTION_NAME + errorMessage).c_str());
+        Logger::LogFatal(std::format(R"(The GameObject "{}" was not marked for destruction)", m_Name));
+        std::terminate();
     }
 
+
+    // Check if GameObject is decoupled from Parent & Children
+    if(m_Parent)
+    {
+        Logger::LogFatal(std::format(R"(The GameObject "{}" still has a parent GameObject)", m_Name));
+        std::terminate();
+    }
+
+    if(!m_Children.empty())
+    {
+        Logger::LogFatal(std::format(R"(The GameObject "{}" still has Children)", m_Name));
+        std::terminate();
+    }
+
+    // Remove Components
     for(auto& component : m_Components)
     {
         component->Destroy();
@@ -284,6 +288,26 @@ void GameObject::ForceDestroy()
 
     // fuck it, let's crash
     delete this;
+}
+
+void GameObject::RemoveParentAndChildren()
+{
+    if(m_Parent)
+    {
+        m_Parent->DetachChild(*this, false);
+    }
+
+    while(!m_Children.empty())
+    {
+        GameObject* child = m_Children.back();
+        if(!child)
+        {
+            m_Children.pop_back();
+            continue;
+        }
+
+        DetachChild(*child, false);
+    }
 }
 
 // this is for serialization, just as for all inputs

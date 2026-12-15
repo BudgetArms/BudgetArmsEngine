@@ -12,11 +12,14 @@
 
 namespace bae
 {
+    class Scene;
     class Component;
     class TransformComponent;
 
     class GameObject final
     {
+        friend Scene;
+
     public:
         explicit GameObject(const std::string& name);
         ~GameObject();
@@ -154,6 +157,8 @@ namespace bae
     private:
         // DON'T USE THIS UNLESS ABSOLUTELY NECESSARY (THIS WILL MOST LIKELY RESULT IN A CRASH)
         void ForceDestroy();
+
+        void RemoveParentAndChildren();
 
 
         std::string m_Name{ "DefaultObject" };
