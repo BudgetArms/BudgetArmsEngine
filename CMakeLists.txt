@@ -64,6 +64,8 @@ add_library(${ENGINE_NAME} STATIC
     "Managers/ResourceManager.cpp"
     "Managers/SceneManager.cpp"
 
+    "Reflection/ClassDefaults.hpp"
+
     "Singletons/GameTime.hpp"
     "Singletons/Singleton.hpp"
 
