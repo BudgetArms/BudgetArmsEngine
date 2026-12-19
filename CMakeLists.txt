@@ -17,6 +17,10 @@ if(EMSCRIPTEN)
     set(BUILD_SHARED_LIBS OFF)
 endif()
 
+# Enable C++ 26 and Reflection
+if(NOT MSVC)
+    add_compile_options(-std=c++26 -freflection)
+endif()
 
 add_library(${ENGINE_NAME} STATIC
     "Core/BudgetEngine.cpp"
