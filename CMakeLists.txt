@@ -1,4 +1,4 @@
-﻿cmake_minimum_required(VERSION 4.0.0)
+﻿cmake_minimum_required(VERSION 4.3)
 project(BudgetEngine)
 
 message("\nBudgetArmsEngine CMake:")
@@ -101,8 +101,16 @@ if(STEAMWORKS_ENABLED)
 endif()
 
 
-# Enable C++23 features
-target_compile_features(${ENGINE_NAME} PUBLIC cxx_std_23)
+# Set C++ 26 Standard
+set_target_properties(${ENGINE_NAME} PROPERTIES
+        CXX_STANDARD_REQUIRED ON
+        CXX_STANDARD 26
+        CXX_EXTENSIONS OFF
+)
+
+# Enable C++ 26 features
+target_compile_features(${ENGINE_NAME} PUBLIC cxx_std_26)
+
 
 # Compile at max warning level + treat warnings as errors
 if(MSVC)
