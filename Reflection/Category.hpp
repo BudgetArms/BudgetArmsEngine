@@ -1,7 +1,7 @@
 #pragma once
 
+#include <algorithm>
 #include <meta>
-#include <print>
 #include <ranges>
 #include <string_view>
 
@@ -19,11 +19,26 @@ namespace bae::Reflection
         consteval Category(std::string_view name) :
             Name{ std::define_static_string(name) }
         {
+            if(!IsValidCategory(name))
+            {
+                throw "The Category contains illegal characters or is empty";
+            }
         }
 
         const char* Name;
-    };
 
+    private:
+        [[nodiscard]] static constexpr bool IsValidCategory(std::string_view textCategory);
+
+        static constexpr auto legalSpecialCharacters = std::array
+        {
+            '.',
+            '|',
+            '_',
+            '-',
+            ' ',
+        };
+    };
 
     inline constexpr std::string_view Delimiter{ "|" };
 
@@ -62,9 +77,62 @@ namespace bae::Reflection
                 }
                 categoryStringView += std::string(part.data());
             }
-
+    
             return std::string_view(categoryStringView);
             */
         }
     }
+}
+
+
+constexpr bool bae::Reflection::Category::IsValidCategory(std::string_view textCategory)
+{
+    if(textCategory.empty())
+    {
+        return false;
+    }
+
+    auto ContainsInvalidCharacter = [](const std::string_view text) -> bool
+    {
+        return std::ranges::any_of(text, [](const char textCharacter)
+        {
+            // if character is alphanumeric
+            if(std::isalnum(textCharacter))
+            {
+                return false;
+            }
+
+            // if character is a legal special character
+            if(std::ranges::contains(legalSpecialCharacters, textCharacter))
+            {
+                return false;
+            }
+
+            return true;
+        });
+    };
+
+    auto ContainsOnlyLegalSpecialCharacters = [](const std::string_view text) -> bool
+    {
+        return std::ranges::all_of(text, [](const char letter)
+        {
+            return std::ranges::contains(legalSpecialCharacters, letter);
+        });
+    };
+
+
+    // if invalid Category
+    if(ContainsInvalidCharacter(textCategory.data()))
+    {
+        return false;
+    }
+
+    // Category cannot only have legal special characters, e.g. "- _"
+    if(ContainsOnlyLegalSpecialCharacters(textCategory.data()))
+    {
+        return false;
+    }
+
+
+    return true;
 }
