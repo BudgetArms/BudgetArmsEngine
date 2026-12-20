@@ -92,12 +92,19 @@ constexpr bool bae::Reflection::Category::IsValidCategory(std::string_view textC
         return false;
     }
 
-    auto ContainsInvalidCharacter = [](const std::string_view text) -> bool
+    constexpr auto IsAlphaNumeric = [](char character) constexpr
     {
-        return std::ranges::any_of(text, [](const char textCharacter)
+        return (character >= 'a' && character <= 'z') ||
+                (character >= 'A' && character <= 'Z') ||
+                (character >= '0' && character <= '9');
+    };
+
+    auto ContainsInvalidCharacter = [IsAlphaNumeric](const std::string_view text) -> bool
+    {
+        return std::ranges::any_of(text, [IsAlphaNumeric](const char textCharacter)
         {
             // if character is alphanumeric
-            if(std::isalnum(textCharacter))
+            if(IsAlphaNumeric(textCharacter))
             {
                 return false;
             }
