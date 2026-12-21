@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <expected>
 #include <meta>
 #include <ranges>
 #include <string_view>
@@ -19,16 +20,18 @@ namespace bae::Reflection
         consteval Category(std::string_view name) :
             Name{ std::define_static_string(name) }
         {
-            if(!IsValidCategory(name))
+            const std::expected<void, std::string_view> isValidCategoryExp = IsValidCategory(name);
+            if(!isValidCategoryExp)
             {
-                throw "The Category contains illegal characters or is empty";
+                const std::string_view errorMessage = isValidCategoryExp.error();
+                throw errorMessage.data();
             }
         }
 
         const char* Name;
 
     private:
-        [[nodiscard]] static constexpr bool IsValidCategory(std::string_view textCategory);
+        [[nodiscard]] static constexpr std::expected<void, std::string_view> IsValidCategory(std::string_view textCategory);
 
         static constexpr auto legalSpecialCharacters = std::array
         {
@@ -85,11 +88,11 @@ namespace bae::Reflection
 }
 
 
-constexpr bool bae::Reflection::Category::IsValidCategory(std::string_view textCategory)
+constexpr std::expected<void, std::string_view> bae::Reflection::Category::IsValidCategory(std::string_view textCategory)
 {
     if(textCategory.empty())
     {
-        return false;
+        return std::unexpected("A category cannot be empty");
     }
 
     constexpr auto IsAlphaNumeric = [](char character) constexpr
@@ -131,15 +134,14 @@ constexpr bool bae::Reflection::Category::IsValidCategory(std::string_view textC
     // if invalid Category
     if(ContainsInvalidCharacter(textCategory.data()))
     {
-        return false;
+        return std::unexpected("A category cannot contain invalid characters");
     }
 
     // Category cannot only have legal special characters, e.g. "- _"
     if(ContainsOnlyLegalSpecialCharacters(textCategory.data()))
     {
-        return false;
+        return std::unexpected("A category cannot contain only special characters");
     }
 
-
-    return true;
+    return {};
 }
