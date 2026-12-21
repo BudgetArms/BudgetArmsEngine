@@ -142,6 +142,11 @@ constexpr std::expected<void, std::string_view> bae::Reflection::Category::IsVal
     {
         return std::unexpected("A category cannot contain only special characters");
     }
+    
+    if(textCategory.contains("||"))
+    {
+        return std::unexpected("A category cannot contain an empty subcategory, aka ||");
+    }
 
     return {};
 }
