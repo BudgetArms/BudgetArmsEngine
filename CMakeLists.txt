@@ -68,8 +68,10 @@ add_library(${ENGINE_NAME} STATIC
     "Managers/ResourceManager.cpp"
     "Managers/SceneManager.cpp"
 
+    "Reflection/Access.hpp"
     "Reflection/Category.hpp"
     "Reflection/ClassDefaults.hpp"
+    "Reflection/ToString.hpp"
 
     "Singletons/GameTime.hpp"
     "Singletons/Singleton.hpp"
