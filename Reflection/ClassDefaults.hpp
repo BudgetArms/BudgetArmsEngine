@@ -32,7 +32,7 @@ namespace bae::Reflection
 
         }
 
-        static Values CreateDefaults()
+        static consteval Values CreateDefaults()
         {
             T source{};
             Values result{};
@@ -52,6 +52,6 @@ namespace bae::Reflection
         }
 
 
-        inline static Values Defaults = CreateDefaults();
+        inline static constexpr Values Defaults = CreateDefaults();
     };
 }
