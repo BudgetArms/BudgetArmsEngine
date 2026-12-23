@@ -7,27 +7,20 @@
 
 namespace bae::Reflection
 {
-    template<typename T>
-    concept DefaultConstructible = requires
-    {
-        T{};
+    template<typename Class>
+    concept DefaultConstructible = requires 
+    { 
+        Class{}; 
     };
 
-    template<typename T>
+    template<typename Class>
     concept ConstexprDefaultConstructible = requires
     {
-        typename std::integral_constant<
-            bool,
-            []() consteval
-            {
-                T instance{};
-                return true;
-            }()
-        >;
+        typename std::bool_constant<(Class{}, true)>;
     };
 
 
-    template<typename T>
+    template<typename Class>
     struct ClassDefaultValues
     {
         struct Values;
@@ -38,7 +31,7 @@ namespace bae::Reflection
 
             constexpr auto ctx = std::meta::access_context::unchecked();
 
-            constexpr auto sourceMembers = std::define_static_array(std::meta::nonstatic_data_members_of(^^T, ctx));
+            constexpr auto sourceMembers = std::define_static_array(std::meta::nonstatic_data_members_of(^^Class, ctx));
             for(auto member : sourceMembers)
             {
                 members.push_back(
@@ -53,62 +46,17 @@ namespace bae::Reflection
 
             std::meta::define_aggregate(^^Values, members);
         }
-    };
-
-    template<typename T>
-    inline constexpr bool CanCreateDefaultsAtCompileTime = DefaultConstructible<T> && ConstexprDefaultConstructible<T>;
-    
-    template<typename T, bool = CanCreateDefaultsAtCompileTime<T>>
-    struct ClassDefaults;
-
-    // Compile-time Implementation
-    template<typename T>
-    struct ClassDefaults<T, true> :
-        ClassDefaultValues<T>::Values
-    {
-        using Values = typename ClassDefaultValues<T>::Values; 
-
-        static consteval Values CreateDefaults()
-        {
-            T source{};
-            Values result{};
-
-            constexpr auto ctx = std::meta::access_context::unchecked();
-
-            constexpr auto sourceMembers  = std::define_static_array(std::meta::nonstatic_data_members_of(^^T, ctx));
-            constexpr auto defaultMembers = std::define_static_array(std::meta::nonstatic_data_members_of(^^Values, ctx));
-
-            template for (constexpr auto i : std::views::iota(std::size_t{}, sourceMembers.size()))
-            {
-                result.[:defaultMembers[i]:] = source.[:sourceMembers[i]:];
-            }
-
-            return result;
-        }
         
- 
-        consteval ClassDefaults() : 
-            Values(CreateDefaults())
+
+        static constexpr Values CreateDefaults()
         {
-        }
-    };
-
-
-    // Runtime Implementation
-    template<typename T>
-    struct ClassDefaults<T, false> :
-        ClassDefaultValues<T>::Values
-    {
-        using Values = typename ClassDefaultValues<T>::Values;
-
-        static Values CreateDefaults()
-        {
-            T source{};
+            Class source{};
             Values result{};
 
             constexpr auto ctx = std::meta::access_context::unchecked();
 
-            constexpr auto sourceMembers  = std::define_static_array(std::meta::nonstatic_data_members_of(^^T, ctx));
+            constexpr auto sourceMembers  = std::define_static_array(
+                std::meta::nonstatic_data_members_of(^^Class, ctx));
             constexpr auto defaultMembers = std::define_static_array(
                 std::meta::nonstatic_data_members_of(^^Values, ctx));
 
@@ -119,13 +67,68 @@ namespace bae::Reflection
 
             return result;
         }
-        
+    };
 
-        ClassDefaults() : 
-            Values(CreateDefaults())
+
+    template<typename Class, 
+        bool = DefaultConstructible<Class>, 
+        bool = ConstexprDefaultConstructible<Class>>
+    struct ClassDefaults;
+
+
+    // Compile-time Implementation
+    template<typename Class>
+    struct ClassDefaults<Class, true, true> :
+        ClassDefaultValues<Class>::Values
+    {
+        using Values = typename ClassDefaultValues<Class>::Values; 
+ 
+        consteval ClassDefaults() : 
+            Values(ClassDefaultValues<Class>::CreateDefaults())
+        {
+        }
+    };
+    
+    // Runtime Implementation
+    template<typename Class>
+    struct ClassDefaults<Class, true, false> :
+        ClassDefaultValues<Class>::Values
+    {
+        using Values = typename ClassDefaultValues<Class>::Values;
+
+        constexpr ClassDefaults() : 
+            Values(Init()) 
         {
         }
 
+    private:
+        static constexpr Values Init()
+        {
+            if consteval
+            {
+                std::string errorMessage = "Class ";
+                errorMessage += std::meta::identifier_of(^^Class);
+                errorMessage += " Constructor is not constexpr, but the ClassDefault's line is marked as constexpr";
+                throw std::meta::exception(errorMessage, ^^Class);
+            }
+            else
+            {
+                return ClassDefaultValues<Class>::CreateDefaults();
+            }
+        }
     };
+    
+    // No Default Constructor
+    template<typename Class>
+    struct ClassDefaults<Class, false, false>
+    {
+        consteval
+        {
+            std::string errorMessage = "Class ";
+            errorMessage += std::meta::identifier_of(^^Class);
+            errorMessage += " Constructor doesn't have a default constructor, so cannot create a ClassDefault";
+            throw std::meta::exception(errorMessage, ^^Class);
+        }
+    }; 
 
 }
