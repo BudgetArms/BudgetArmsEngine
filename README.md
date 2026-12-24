@@ -21,6 +21,10 @@ SDL3. <br>
 *restrictive: A GameObject cannot have multiple of the same type of Component. <br>
 e.g. A GameObject cannot have two TextureComponents.
 
+## Features to be implemented
+
+Visit the [BudgetArmsEngine Project](https://github.com/users/BudgetArms/projects/3/)
+
 ## GameObject
 
 The base Object type is an GameObject, other Game Engines might give it different names (Object, Actor, etc.). <br>
@@ -47,6 +51,10 @@ The wrapper classes that are Mixer related (Audio & AudioTrack) should be hidden
 If it's hidden in Pimpl, then it should be renamed to make people know it's Mixer specific, because
 Audio/AudioClip/AudioTrack all sound very broad, and neither do they indicate that they are all Mixer specific <br>
 
-## Features to be implemented
+## Commit Style
 
-Visit the [BudgetArmsEngine Project](https://github.com/users/BudgetArms/projects/3/) page
+Follow the Conventional Commit [style](https://www.conventionalcommits.org/). <br>
+Breaking changes' commit messages are marked with both ! and an BREAKING CHANGE footer. <br>
+The scope must always be mentioned, whenever possible.
+
+
