@@ -17,8 +17,8 @@ namespace bae::Reflection
     template<std::meta::info Reflection>
     consteval Access ParseAccess()
     {
-        static constexpr auto accessAnnotations = 
-            std::define_static_array(std::meta::annotations_of_with_type(Reflection, ^^Access));
+        static constexpr auto accessAnnotations = std::define_static_array(
+            std::meta::annotations_of_with_type(Reflection, ^^Access));
 
         // Has no Access Specifier
         if constexpr(accessAnnotations.empty())
@@ -37,6 +37,4 @@ namespace bae::Reflection
             return std::meta::extract<Access>(accessAnnotation);
         }
     }
-
 }
-
