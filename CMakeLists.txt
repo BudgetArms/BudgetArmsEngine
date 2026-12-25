@@ -71,6 +71,7 @@ add_library(${ENGINE_NAME} STATIC
     "Reflection/Access.hpp"
     "Reflection/Category.hpp"
     "Reflection/ClassDefaults.hpp"
+    "Reflection/Namespaces.hpp"
     "Reflection/ToString.hpp"
 
     "Singletons/GameTime.hpp"
@@ -112,9 +113,9 @@ endif()
 
 # Set C++ 26 Standard
 set_target_properties(${ENGINE_NAME} PROPERTIES
-        CXX_STANDARD_REQUIRED ON
-        CXX_STANDARD 26
-        CXX_EXTENSIONS OFF
+    CXX_STANDARD_REQUIRED ON
+    CXX_STANDARD 26
+    CXX_EXTENSIONS OFF
 )
 
 # Enable C++ 26 features
