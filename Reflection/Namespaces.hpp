@@ -52,24 +52,38 @@ namespace bae::Reflection
 
     struct ClassMemberData
     {
-        const char* Name{ "VariableData Default" };
-        std::meta::info info{};
-        Category category{ "VariableData Default" };
+        const char* Name;
+        std::meta::info info;
+        Category category;
         Access access;
     };
 
     struct ClassData
     {
-        const char* Name{ "VariableData Default" };
-        std::meta::info info{};
-        // Category category{ "VariableData Default" };
+        const char* Name;
+        std::meta::info info;
         Access access;
-        std::span<const ClassMemberData> members{};
+
+        const ClassMemberData* members{};
+        std::size_t memberCount{};
+
+
+        [[nodiscard]] consteval std::span<const ClassMemberData> GetMembers() const
+        {
+            return { members, memberCount };
+        }
+
+        consteval void SetMembers(std::vector<ClassMemberData> classMembers)
+        {
+            auto staticClassMembers = std::define_static_array(classMembers);
+            members                 = staticClassMembers.data();
+            memberCount             = staticClassMembers.size();
+        }
     };
 
     template<std::meta::info NamespaceInfo>
         requires TemplateArgumentMustBeNamespace<NamespaceInfo>
-    constexpr auto ParseNamespace()
+    consteval auto ParseNamespace()
     {
         std::vector<ClassData> classesData{};
 
@@ -78,7 +92,6 @@ namespace bae::Reflection
         static constexpr auto classes = GetClassesFromNamespace<NamespaceInfo>();
         template for(constexpr std::meta::info currentClass : classes)
         {
-            ClassData classData{};
             std::vector<ClassMemberData> classMembers{};
 
             static constexpr auto classVariables = std::define_static_array(
@@ -90,7 +103,7 @@ namespace bae::Reflection
 
                 constexpr ClassMemberData classMemberData
                 {
-                    .Name     = "",
+                    .Name     = std::define_static_string(std::meta::identifier_of(currentVariable)),
                     .info     = currentVariable,
                     .category = category,
                     .access   = access,
@@ -99,7 +112,20 @@ namespace bae::Reflection
                 classMembers.push_back(classMemberData);
             }
 
-            classData.members = std::define_static_array(classMembers);
+            constexpr Access classAccess = ParseAccess<currentClass>();
+
+            auto staticClassMembers = std::define_static_array(classMembers);
+            ClassData classData
+            {
+                .Name        = std::define_static_string(std::meta::identifier_of(currentClass)),
+                .info        = currentClass,
+                .access      = classAccess,
+                .members     = staticClassMembers.data(),
+                .memberCount = staticClassMembers.size()
+            };
+
+            // classData.SetMembers(classMembers);
+
             classesData.push_back(classData);
         }
 
