@@ -1,11 +1,10 @@
 #pragma once
 
 #include <meta>
+#include <vector>
 
-#include "ToString.hpp"
 #include "Reflection/Access.hpp"
 #include "Reflection/Category.hpp"
-#include "Sounds/AudioClip.hpp"
 
 
 namespace bae::Reflection
@@ -51,41 +50,64 @@ namespace bae::Reflection
         return std::define_static_array(std::meta::nonstatic_data_members_of(ClassInfo, context));
     }
 
+    struct ClassMemberData
+    {
+        const char* Name{ "VariableData Default" };
+        std::meta::info info{};
+        Category category{ "VariableData Default" };
+        Access access;
+    };
+
+    struct ClassData
+    {
+        const char* Name{ "VariableData Default" };
+        std::meta::info info{};
+        // Category category{ "VariableData Default" };
+        Access access;
+        std::span<const ClassMemberData> members{};
+    };
 
     template<std::meta::info NamespaceInfo>
         requires TemplateArgumentMustBeNamespace<NamespaceInfo>
-    consteval auto ParseNamespace()
+    constexpr auto ParseNamespace()
     {
-        using ClassInfo    = std::meta::info;
-        using VariableData = std::tuple<std::meta::info, Category, Access>;
-        std::vector<std::pair<ClassInfo, std::vector<VariableData>>> classesAndVariables{};
+        std::vector<ClassData> classesData{};
 
-        // std::println("Namespace {}", std::meta::identifier_of(NamespaceInfo));
         constexpr auto context = std::meta::access_context::unchecked();
 
         static constexpr auto classes = GetClassesFromNamespace<NamespaceInfo>();
         template for(constexpr std::meta::info currentClass : classes)
         {
-            // std::println("Class: {}", std::meta::identifier_of(currentClass));
+            ClassData classData{};
+            std::vector<ClassMemberData> classMembers{};
 
-            std::vector<VariableData> currentClassData{};
             static constexpr auto classVariables = std::define_static_array(
                 std::meta::nonstatic_data_members_of(currentClass, context));
             template for(constexpr std::meta::info currentVariable : classVariables)
             {
-                constexpr Access variableAccess     = ParseAccess<currentVariable>();
-                constexpr Category variableCategory = ParseCategory<currentVariable>();
-                // std::println("\tVariable: {:<20}  |  Access {:<10}  |  Category {}",
-                //              std::meta::identifier_of(currentVariable),
-                //              EnumToString(variableAccess),
-                //              variableCategory.Name);
-                //
-                currentClassData.push_back({ currentVariable, variableCategory, variableAccess });
+                constexpr Category category = ParseCategory<currentVariable>();
+                constexpr Access access     = ParseAccess<currentVariable>();
+
+                constexpr ClassMemberData classMemberData
+                {
+                    .Name     = "",
+                    .info     = currentVariable,
+                    .category = category,
+                    .access   = access,
+                };
+
+                classMembers.push_back(classMemberData);
             }
 
-            classesAndVariables.push_back({ currentClass, currentClassData });
+            classData.members = std::define_static_array(classMembers);
+            classesData.push_back(classData);
         }
 
-        return std::define_static_array(classesAndVariables);
+        return std::define_static_array(classesData);
     }
+
+    // struct Namespaces
+    // {
+    //     static std::span<const ClassData> m_ClassesData;
+    // };
 }
