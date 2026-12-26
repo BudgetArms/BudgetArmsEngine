@@ -65,12 +65,6 @@ namespace bae::Reflection
             return { members, memberCount };
         }
 
-        consteval void SetMembers(std::vector<ClassMemberData> classMembers)
-        {
-            auto staticClassMembers = std::define_static_array(classMembers);
-            members                 = staticClassMembers.data();
-            memberCount             = staticClassMembers.size();
-        }
         const char* Name;
         std::meta::info Info;
         Access Access;
