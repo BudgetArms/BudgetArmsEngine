@@ -53,21 +53,13 @@ namespace bae::Reflection
     struct ClassMemberData
     {
         const char* Name;
-        std::meta::info info;
-        Category category;
-        Access access;
+        std::meta::info Info;
+        Category Category;
+        Access Access;
     };
 
     struct ClassData
     {
-        const char* Name;
-        std::meta::info info;
-        Access access;
-
-        const ClassMemberData* members{};
-        std::size_t memberCount{};
-
-
         [[nodiscard]] consteval std::span<const ClassMemberData> GetMembers() const
         {
             return { members, memberCount };
@@ -79,6 +71,12 @@ namespace bae::Reflection
             members                 = staticClassMembers.data();
             memberCount             = staticClassMembers.size();
         }
+        const char* Name;
+        std::meta::info Info;
+        Access Access;
+
+        const ClassMemberData* members{};
+        std::size_t memberCount{};
     };
 
     template<std::meta::info NamespaceInfo>
@@ -98,33 +96,32 @@ namespace bae::Reflection
                 std::meta::nonstatic_data_members_of(currentClass, context));
             template for(constexpr std::meta::info currentVariable : classVariables)
             {
-                constexpr Category category = ParseCategory<currentVariable>();
-                constexpr Access access     = ParseAccess<currentVariable>();
+                constexpr Category currentVariableCategory = ParseCategory<currentVariable>();
+                constexpr Access currentVariableAccess     = ParseAccess<currentVariable>();
 
                 constexpr ClassMemberData classMemberData
                 {
                     .Name     = std::define_static_string(std::meta::identifier_of(currentVariable)),
-                    .info     = currentVariable,
-                    .category = category,
-                    .access   = access,
+                    .Info     = currentVariable,
+                    .Category = currentVariableCategory,
+                    .Access   = currentVariableAccess,
                 };
 
                 classMembers.push_back(classMemberData);
             }
 
+            constexpr auto className     = std::define_static_string(std::meta::identifier_of(currentClass));
             constexpr Access classAccess = ParseAccess<currentClass>();
 
             auto staticClassMembers = std::define_static_array(classMembers);
             ClassData classData
             {
-                .Name        = std::define_static_string(std::meta::identifier_of(currentClass)),
-                .info        = currentClass,
-                .access      = classAccess,
+                .Name        = className,
+                .Info        = currentClass,
+                .Access      = classAccess,
                 .members     = staticClassMembers.data(),
                 .memberCount = staticClassMembers.size()
             };
-
-            // classData.SetMembers(classMembers);
 
             classesData.push_back(classData);
         }
