@@ -41,7 +41,7 @@ namespace bae
         void RenderGUI() const;
 
 
-        // Mark for destruction
+        [[nodiscard]] const std::vector<GameObject*>& GetChildren() const;
         void Destroy();
 
         void AttachChild(GameObject& child, bool bFreezeLocation = true, bool bFreezeRotation = true,

@@ -263,6 +263,11 @@ GameObject* GameObject::GetParent() const
     return m_Parent;
 }
 
+const std::vector<GameObject*>& GameObject::GetChildren() const
+{
+    return m_Children;
+}
+
 void GameObject::ForceDestroy()
 {
     // Go DFS (Deep First Search)
