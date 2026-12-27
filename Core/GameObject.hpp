@@ -25,6 +25,9 @@ namespace bae
         friend Scene;
 
     public:
+        static bool m_bDebugCreation;
+        static bool m_bDebugDestruction;
+
         explicit GameObject(const std::string& name);
         ~GameObject();
 
@@ -41,24 +44,23 @@ namespace bae
         void RenderGUI() const;
 
 
+        [[nodiscard]] std::string GetName() const;
+        [[nodiscard]] GameObject* GetParent() const;
         [[nodiscard]] const std::vector<GameObject*>& GetChildren() const;
+        std::vector<std::unique_ptr<Component>>& GetComponents();
+
+        static bool IsValid(const GameObject* object);
+        [[nodiscard]] bool IsMarkedForDeletion() const;
+
         void Destroy();
 
         void AttachChild(GameObject& child, bool bFreezeLocation = true, bool bFreezeRotation = true,
                          bool bFreezeScale                       = true);
         void DetachChild(GameObject& child, bool bUpdateChildrenOfChildLocations = true);
-
         bool IsChild(const GameObject* child) const;
 
-        static bool IsValid(const GameObject* object);
 
-        [[nodiscard]] std::string GetName() const { return m_Name; }
-
-        [[nodiscard]] GameObject* GetParent() const;
-
-        [[nodiscard]] constexpr bool IsMarkedForDeletion() const { return m_MarkedForDeletion; }
-
-
+        // Transform Functions
         [[nodiscard]] const glm::vec2& GetWorldLocation() const;
         [[nodiscard]] float GetWorldRotation() const;
         [[nodiscard]] const glm::vec2& GetWorldScale() const;
@@ -84,11 +86,6 @@ namespace bae
         void SetScaleDirty() const;
 
 
-        std::vector<std::unique_ptr<Component>>& GetComponents()
-        {
-            return m_Components;
-        }
-
         // Component Functions
         template<typename ComponentType, typename... Args>
             requires ValidComponent<ComponentType>
@@ -106,17 +103,11 @@ namespace bae
             requires ValidComponent<ComponentType>
         [[nodiscard]] ComponentType* GetComponent() const;
 
-
-        static bool m_bDebugCreation;
-        static bool m_bDebugDestruction;
-
     private:
         // DON'T USE THIS UNLESS ABSOLUTELY NECESSARY (THIS WILL MOST LIKELY RESULT IN A CRASH)
         void ForceDestroy();
 
         void RemoveParentAndChildren();
-
-        void SetName(const std::string& newName);
 
 
         std::string m_Name{ "DefaultObject" };
@@ -126,7 +117,7 @@ namespace bae
         std::vector<GameObject*> m_Children{};
         std::vector<std::unique_ptr<Component>> m_Components{};
 
-        bool m_MarkedForDeletion{};
+        bool m_bIsMarkedForDeletion{};
     };
 
     // Component Functions

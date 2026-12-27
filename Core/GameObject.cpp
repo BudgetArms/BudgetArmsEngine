@@ -1,11 +1,9 @@
 ﻿#include "GameObject.hpp"
 
-#include <cassert>
 #include <string>
 
 #include "Components/Component.hpp"
 #include "Components/TransformComponent.hpp"
-#include "Core/HelperFunctions.hpp"
 #include "Core/Logger.hpp"
 #include "Core/Renderer.hpp"
 #include "Core/Scene.hpp"
@@ -13,13 +11,13 @@
 
 using namespace bae;
 
+
 bool GameObject::m_bDebugCreation    = false;
 bool GameObject::m_bDebugDestruction = false;
 
-
 GameObject::GameObject(const std::string& name)
 {
-    SetName(name);
+    m_Name = name;
 
     if(m_bDebugDestruction)
     {
@@ -38,7 +36,7 @@ GameObject::~GameObject()
     }
 
     // if it gets deleted with being marked for deletion && it's the project closing; assert
-    if(!m_MarkedForDeletion)
+    if(!m_bIsMarkedForDeletion)
     {
         Logger::LogFatal(std::format(R"(The GameObject "{}" was not marked for destruction)", m_Name));
         std::terminate();
@@ -65,6 +63,7 @@ GameObject::~GameObject()
         component = nullptr;
     }
 }
+
 
 void GameObject::Update() const
 {
@@ -143,9 +142,47 @@ void GameObject::RenderGUI() const
     }
 }
 
+
+std::string GameObject::GetName() const
+{
+    return m_Name;
+}
+
+GameObject* GameObject::GetParent() const
+{
+    return m_Parent;
+}
+
+const std::vector<GameObject*>& GameObject::GetChildren() const
+{
+    return m_Children;
+}
+
+std::vector<std::unique_ptr<Component>>& GameObject::GetComponents()
+{
+    return m_Components;
+}
+
+
+bool GameObject::IsValid(const GameObject* object)
+{
+    if(object && !object->IsMarkedForDeletion())
+    {
+        return true;
+    }
+
+    return false;
+}
+
+bool GameObject::IsMarkedForDeletion() const
+{
+    return m_bIsMarkedForDeletion;
+}
+
+
 void GameObject::Destroy()
 {
-    m_MarkedForDeletion = true;
+    m_bIsMarkedForDeletion = true;
 
     for(GameObject* pChild : m_Children)
     {
@@ -248,25 +285,6 @@ bool GameObject::IsChild(const GameObject* child) const
     return std::ranges::find(m_Children, child) != m_Children.end();
 }
 
-bool GameObject::IsValid(const GameObject* object)
-{
-    if(object && !object->IsMarkedForDeletion())
-    {
-        return true;
-    }
-
-    return false;
-}
-
-GameObject* GameObject::GetParent() const
-{
-    return m_Parent;
-}
-
-const std::vector<GameObject*>& GameObject::GetChildren() const
-{
-    return m_Children;
-}
 
 void GameObject::ForceDestroy()
 {
@@ -288,7 +306,7 @@ void GameObject::ForceDestroy()
     }
 
     m_Children.clear();
-    m_MarkedForDeletion = true;
+    m_bIsMarkedForDeletion = true;
 
 
     // fuck it, let's crash
@@ -313,12 +331,6 @@ void GameObject::RemoveParentAndChildren()
 
         DetachChild(*child, false);
     }
-}
-
-// this is for serialization, just as for all inputs
-void GameObject::SetName(const std::string& newName)
-{
-    m_Name = newName;
 }
 
 
