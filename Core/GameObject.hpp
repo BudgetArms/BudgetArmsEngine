@@ -16,6 +16,10 @@ namespace bae
     class Component;
     class TransformComponent;
 
+    template<typename ComponentType>
+    concept ValidComponent = std::derived_from<ComponentType, Component> &&
+            !std::is_same_v<Component, ComponentType>;
+
     class GameObject final
     {
         friend Scene;
@@ -85,71 +89,23 @@ namespace bae
             return m_Components;
         }
 
+        // Component Functions
+        template<typename ComponentType, typename... Args>
+            requires ValidComponent<ComponentType>
+        void AddComponent(Args&&... args);
 
-        template<typename ComponentType, typename... Args,
-                 typename = std::enable_if_t<std::is_base_of_v<Component, ComponentType> &&
-                     !std::is_same_v<Component, ComponentType>>>
-        void AddComponent(Args&&... args)
-        {
-            // We don't need two components of the same type
-            if(GameObject::HasComponent<ComponentType>())
-            {
-                Logger::LogWarning("Cannot add the same component twice, GameObject: " + m_Name);
-                return;
-            }
+        template<typename ComponentType>
+            requires ValidComponent<ComponentType>
+        void RemoveComponent();
 
-            m_Components.emplace_back(std::make_unique<ComponentType>(std::forward<Args>(args)...));
-        }
+        template<typename ComponentType>
+            requires ValidComponent<ComponentType>
+        [[nodiscard]] bool HasComponent() const;
 
-        template<typename ComponentType, typename = std::enable_if_t<std::is_base_of_v<Component, ComponentType> &&
-                     !std::is_same_v<Component, ComponentType>>>
-        void RemoveComponent()
-        {
-            // if it does not have the component, you can't remove it
-            if(!GameObject::HasComponent<ComponentType>())
-            {
-                Logger::LogWarning("Doesn't have the specified component, GameObject: " + m_Name);
-                return;
-            }
+        template<typename ComponentType>
+            requires ValidComponent<ComponentType>
+        [[nodiscard]] ComponentType* GetComponent() const;
 
-
-            auto it = std::ranges::find_if(m_Components, [](const auto& component)
-            {
-                return dynamic_cast<ComponentType*>(component.get()) != nullptr;
-            });
-
-            m_Components.erase(it);
-        }
-
-
-        template<typename ComponentType, typename = std::enable_if_t<std::is_base_of_v<Component, ComponentType> &&
-                     !std::is_same_v<Component, ComponentType>>>
-        [[nodiscard]] bool HasComponent() const
-        {
-            // checks if any of them have the same type a component is the
-            // components vector
-            return std::ranges::any_of(m_Components, [](const auto& component)
-            {
-                return dynamic_cast<ComponentType*>(component.get()) != nullptr;
-            });
-        }
-
-        template<typename ComponentType, typename = std::enable_if_t<std::is_base_of_v<Component, ComponentType> &&
-                     !std::is_same_v<Component, ComponentType>>>
-        [[nodiscard]] ComponentType* GetComponent() const
-        {
-            auto it = std::ranges::find_if(m_Components, [](const auto& component)
-            {
-                return dynamic_cast<ComponentType*>(component.get()) != nullptr;
-            });
-
-            if(it == m_Components.end())
-            {
-                return nullptr;
-            }
-
-            return dynamic_cast<ComponentType*>(it->get());
-        }
 
         static bool m_bDebugCreation;
         static bool m_bDebugDestruction;
@@ -160,18 +116,80 @@ namespace bae
 
         void RemoveParentAndChildren();
 
+        void SetName(const std::string& newName);
+
 
         std::string m_Name{ "DefaultObject" };
+        TransformComponent* m_Transform{};
 
         GameObject* m_Parent{};
         std::vector<GameObject*> m_Children{};
         std::vector<std::unique_ptr<Component>> m_Components{};
 
         bool m_MarkedForDeletion{};
-
-    protected:
-        void SetName(const std::string& newName);
-
-        TransformComponent* m_Transform{};
     };
+
+    // Component Functions
+    template<typename ComponentType, typename... Args>
+        requires ValidComponent<ComponentType>
+    void GameObject::AddComponent(Args&&... args)
+    {
+        // We don't need two components of the same type
+        if(GameObject::HasComponent<ComponentType>())
+        {
+            Logger::LogWarning("Cannot add the same component twice, GameObject: " + m_Name);
+            return;
+        }
+
+        m_Components.emplace_back(std::make_unique<ComponentType>(std::forward<Args>(args)...));
+    }
+
+    template<typename ComponentType>
+        requires ValidComponent<ComponentType>
+    void GameObject::RemoveComponent()
+    {
+        // if it does not have the component, you can't remove it
+        if(!GameObject::HasComponent<ComponentType>())
+        {
+            Logger::LogWarning("Doesn't have the specified component, GameObject: " + m_Name);
+            return;
+        }
+
+
+        auto it = std::ranges::find_if(m_Components, [](const auto& component)
+        {
+            return dynamic_cast<ComponentType*>(component.get()) != nullptr;
+        });
+
+        m_Components.erase(it);
+    }
+
+    template<typename ComponentType>
+        requires ValidComponent<ComponentType>
+    [[nodiscard]] bool GameObject::HasComponent() const
+    {
+        // checks if any of them have the same type a component is the
+        // components vector
+        return std::ranges::any_of(m_Components, [](const auto& component)
+        {
+            return dynamic_cast<ComponentType*>(component.get()) != nullptr;
+        });
+    }
+
+    template<typename ComponentType>
+        requires ValidComponent<ComponentType>
+    [[nodiscard]] ComponentType* GameObject::GetComponent() const
+    {
+        auto it = std::ranges::find_if(m_Components, [](const auto& component)
+        {
+            return dynamic_cast<ComponentType*>(component.get()) != nullptr;
+        });
+
+        if(it == m_Components.end())
+        {
+            return nullptr;
+        }
+
+        return dynamic_cast<ComponentType*>(it->get());
+    }
 }
