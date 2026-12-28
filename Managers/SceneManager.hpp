@@ -25,6 +25,7 @@ namespace bae
         Scene& CreateScene(const std::string& sceneName);
 
         [[nodiscard]] Scene* GetScene(const std::string& sceneName);
+        [[nodiscard]] const std::vector<std::shared_ptr<Scene>>& GetScenes() const;
 
         [[nodiscard]] bool IsDestroyed() const;
 

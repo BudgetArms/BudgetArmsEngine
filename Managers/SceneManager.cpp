@@ -113,6 +113,11 @@ bae::Scene* bae::SceneManager::GetScene(const std::string& name)
     return sceneIt->get();
 }
 
+const std::vector<std::shared_ptr<bae::Scene>>& bae::SceneManager::GetScenes() const
+{
+    return m_Scenes;
+}
+
 bool bae::SceneManager::IsDestroyed() const
 {
     return m_bIsDestroyed;
