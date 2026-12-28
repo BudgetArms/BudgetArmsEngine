@@ -24,6 +24,9 @@ namespace bae
         void Render() const;
         void Destroy();
 
+        [[nodiscard]] bool IsInitialized() const;
+
+
         void RenderTexture(const Texture2D& texture, bool bIsCenteredAtPosition, const glm::vec2& position, float angle,
                            const glm::vec2& scale = { 1.f, 1.f }) const;
         void RenderTexture(const Texture2D& texture, bool bIsCenteredAtPosition, const glm::vec2& position, float width,
@@ -47,6 +50,7 @@ namespace bae
         Color m_RenderDstRectColor{ Color::Green };
 
     private:
+        bool m_bIsInitialized{};
         SDL_Renderer* m_Renderer{};
         SDL_Window* m_Window{};
         Color m_ClearColor{ Color::Transparent };

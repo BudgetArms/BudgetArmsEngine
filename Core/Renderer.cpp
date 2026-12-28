@@ -19,15 +19,18 @@ namespace bu = bae::Utils;
 
 void bae::Renderer::Init(SDL_Window* window)
 {
-    m_Window = window;
+    if(m_bIsInitialized)
+    {
+        Logger::LogError("Renderer is already initialized");
+        return;
+    }
+
+    m_bIsInitialized = true;
 
     SDL_SetHint(SDL_HINT_RENDER_VSYNC, "1");
 
-    #if defined(__EMSCRIPTEN__)
     m_Renderer = SDL_CreateRenderer(window, nullptr);
-    #else
-    m_Renderer = SDL_CreateRenderer(window, nullptr);
-    #endif
+    m_Window   = window;
 
     if(!m_Renderer)
     {
@@ -38,6 +41,11 @@ void bae::Renderer::Init(SDL_Window* window)
 
 void bae::Renderer::Render() const
 {
+    if(!m_bIsInitialized)
+    {
+        return;
+    }
+
     const SDL_Color& clearColor = m_ClearColor.GetSDLColor();
     SDL_SetRenderDrawColor(m_Renderer, clearColor.r, clearColor.g, clearColor.b, clearColor.a);
     SDL_RenderClear(m_Renderer);
@@ -57,16 +65,26 @@ void bae::Renderer::Render() const
 
 void bae::Renderer::Destroy()
 {
-    if(m_Renderer != nullptr)
+    if(!m_Renderer)
     {
         SDL_DestroyRenderer(m_Renderer);
         m_Renderer = nullptr;
     }
 }
 
+bool bae::Renderer::IsInitialized() const
+{
+    return m_bIsInitialized;
+}
+
 void bae::Renderer::RenderTexture(const Texture2D& texture, const bool bIsCenteredAtPosition, const glm::vec2& position,
                                   const float angle, const glm::vec2& scale) const
 {
+    if(!m_bIsInitialized)
+    {
+        return;
+    }
+
     SDL_FRect dst{};
     dst.x = position.x;
     dst.y = position.y;
@@ -116,6 +134,11 @@ void bae::Renderer::RenderTexture(const Texture2D& texture, const bool bIsCenter
 void bae::Renderer::RenderTexture(const Texture2D& texture, const bool bIsCenteredAtPosition, const glm::vec2& position,
                                   const float width, const float height) const
 {
+    if(!m_bIsInitialized)
+    {
+        return;
+    }
+
     SDL_FRect dst
     {
         .x = position.x,
@@ -148,6 +171,11 @@ void bae::Renderer::RenderTexture(const Texture2D& texture, const bool bIsCenter
 void bae::Renderer::RenderTexture(const Texture2D& texture, const bool bIsCenteredAtPosition, const SDL_FRect& src,
                                   const SDL_FRect& dst, const float angle, const glm::vec2& scale) const
 {
+    if(!m_bIsInitialized)
+    {
+        return;
+    }
+
     SDL_FRect dstScaled = dst;
     dstScaled.w         = std::abs(scale.x) * dstScaled.w;
     dstScaled.h         = std::abs(scale.y) * dstScaled.h;
