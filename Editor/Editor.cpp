@@ -66,22 +66,42 @@ void Editor::Destroy()
     ImGui::DestroyContext();
 }
 
-bool Editor::IsInitialized() const
-{
-    return m_bIsInitialized;
-}
-
 void Editor::BeginFrame()
 {
     ImGui_ImplSDLRenderer3_NewFrame();
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
+
+    DrawWindows();
 }
 
 void Editor::EndFrame()
 {
-    SDL_Renderer* renderer = Renderer::GetInstance().GetSDLRenderer();
+    SDL_Renderer* sdlRenderer = Renderer::GetInstance().GetSDLRenderer();
 
     ImGui::Render();
-    ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), renderer);
+    ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), sdlRenderer);
+}
+
+void Editor::AddWindow(const std::string& windowName, const std::function<void()>& function)
+{
+    m_Windows.emplace_back(windowName, function);
+}
+
+bool Editor::IsInitialized() const
+{
+    return m_bIsInitialized;
+}
+
+void Editor::DrawWindows()
+{
+    for(size_t i{}; i < m_Windows.size(); ++i)
+    {
+        auto [windowName, function] = m_Windows[i];
+        ImGui::Begin(windowName.c_str(), nullptr, ImGuiWindowFlags_NoCollapse);
+
+        function();
+
+        ImGui::End();
+    }
 }
