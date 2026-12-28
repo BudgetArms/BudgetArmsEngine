@@ -16,6 +16,8 @@ namespace bae
 {
     class SteamManager final : public Singleton<SteamManager>
     {
+        friend class Singleton;
+
     public:
         bool Initialize(uint32_t appId = 0);
         void Shutdown();
@@ -39,10 +41,6 @@ namespace bae
         [[nodiscard]] bool IsSteamRunning() const;
 
     private:
-        friend class Singleton;
-        SteamManager()           = default;
-        ~SteamManager() override = default;
-
         bool m_bInitialized{ false };
     };
 }

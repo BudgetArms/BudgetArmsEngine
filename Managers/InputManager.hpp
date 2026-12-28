@@ -14,6 +14,11 @@ namespace bae
 
     class InputManager final : public Singleton<InputManager>
     {
+        friend class Singleton;
+
+        InputManager();
+        ~InputManager() override;
+
     public:
         enum class ButtonState
         {
@@ -32,10 +37,6 @@ namespace bae
         [[nodiscard]] Mouse& GetMouse() const { return *m_Mouse; }
 
     private:
-        friend class Singleton;
-        InputManager();
-        ~InputManager() override;
-
         std::vector<std::unique_ptr<Controller>> m_Controllers;
         std::unique_ptr<Keyboard> m_Keyboard;
         std::unique_ptr<Mouse> m_Mouse;

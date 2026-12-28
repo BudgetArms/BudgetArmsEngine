@@ -15,6 +15,8 @@ namespace bae
 
     class ResourceManager final : public Singleton<ResourceManager>
     {
+        friend class Singleton;
+
     public:
         void Init(const std::filesystem::path& dataPath);
         void Destroy();
@@ -25,9 +27,6 @@ namespace bae
         [[nodiscard]] std::filesystem::path GetResourcesPath() const { return m_ResourcesPath; }
 
     private:
-        friend class Singleton;
-        ResourceManager() = default;
-
         void UnloadUnusedResources();
 
 

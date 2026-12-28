@@ -10,6 +10,8 @@ namespace bae
 {
     class AchievementManager final : public Singleton<AchievementManager>, public Observer
     {
+        friend class Singleton;
+
     public:
         void AddAchievement(std::unique_ptr<Achievement> achievement)
         {
@@ -29,10 +31,6 @@ namespace bae
         }
 
     private:
-        friend class Singleton;
-        AchievementManager()           = default;
-        ~AchievementManager() override = default;
-
         std::vector<std::unique_ptr<Achievement>> m_Achievements{};
     };
 }

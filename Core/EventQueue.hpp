@@ -19,6 +19,8 @@ namespace bae
 
     class EventQueue final : public Singleton<EventQueue>
     {
+        friend class Singleton;
+
     public:
         void SendEvent(const EventData& eventData);
 
@@ -28,9 +30,6 @@ namespace bae
         void ProcessEvents();
 
     private:
-        friend class Singleton;
-        ~EventQueue() override = default;
-
         void ProcessEvent(const EventData& eventData) const;
 
 

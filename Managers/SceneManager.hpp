@@ -13,6 +13,10 @@ namespace bae
 
     class SceneManager final : public Singleton<SceneManager>
     {
+        friend class Singleton;
+
+        ~SceneManager() override;
+
     public:
         void Update() const;
         void FixedUpdate() const;
@@ -30,11 +34,6 @@ namespace bae
         [[nodiscard]] bool IsDestroyed() const;
 
     private:
-        friend class Singleton;
-        SceneManager() = default;
-        ~SceneManager() override;
-
-
         std::vector<std::shared_ptr<Scene>> m_Scenes{};
 
         bool m_bIsDestroyed{};
