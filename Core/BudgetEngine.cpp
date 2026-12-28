@@ -9,7 +9,6 @@
 #include <chrono>
 #include <print>
 #include <sstream>
-#include <stdexcept>
 #include <thread>
 
 
@@ -47,11 +46,11 @@
 
 // BudgetArmsEngine includes
 #include "Core/EventQueue.hpp"
-#include "Core/HelperFunctions.hpp"
 #include "Core/Logger.hpp"
 #include "Core/Renderer.hpp"
 #include "Core/ServiceLocator.hpp"
 #include "Core/Utils.hpp"
+#include "Editor/Editor.hpp"
 #include "Managers/InputManager.hpp"
 #include "Managers/ResourceManager.hpp"
 #include "Managers/SceneManager.hpp"
@@ -144,6 +143,7 @@ bae::BudgetEngine::~BudgetEngine()
     Logger::LogNormal("Budget Engine Being Destroyed");
     SceneManager::GetInstance().Destroy();
 
+    Editor::GetInstance().Destroy();
     Renderer::GetInstance().Destroy();
     ResourceManager::GetInstance().Destroy();
     ServiceLocator::RegisterSoundSystem(std::make_unique<NullSoundSystem>());

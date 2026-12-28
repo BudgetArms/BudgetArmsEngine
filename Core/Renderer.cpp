@@ -9,6 +9,7 @@
 #include "Core/HelperFunctions.hpp"
 #include "Core/Logger.hpp"
 #include "Core/Utils.hpp"
+#include "Editor/Editor.hpp"
 #include "Managers/SceneManager.hpp"
 #include "Wrappers/Texture2D.hpp"
 
@@ -43,6 +44,13 @@ void bae::Renderer::Render() const
 
     SceneManager::GetInstance().Render();
 
+    Editor& editor = Editor::GetInstance();
+    if(editor.IsInitialized())
+    {
+        editor.BeginFrame();
+        SceneManager::GetInstance().RenderGUI();
+        editor.EndFrame();
+    }
 
     SDL_RenderPresent(m_Renderer);
 }
