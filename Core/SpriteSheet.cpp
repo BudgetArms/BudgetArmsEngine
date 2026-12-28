@@ -56,6 +56,7 @@ SpriteSheet::SpriteSheet(const std::filesystem::path& file, const SDL_FRect& src
     m_DstRect.h = m_SrcRect.h / static_cast<float>(m_NrRows) - static_cast<float>(srcOffset.y);
 }
 
+
 void SpriteSheet::Render() const
 {
     if(!m_Texture)

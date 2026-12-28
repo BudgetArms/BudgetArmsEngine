@@ -10,9 +10,7 @@
 namespace bae
 {
     class Texture2D;
-    /**
-     * Simple RAII wrapper for the SDL renderer
-     */
+
     struct WindowSize
     {
         int Width{};

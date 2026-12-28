@@ -26,6 +26,7 @@ Scene::~Scene()
     m_Objects.clear();
 }
 
+
 void Scene::Update() const
 {
     for(const std::unique_ptr<GameObject>& uObject : m_Objects)
@@ -36,7 +37,6 @@ void Scene::Update() const
         }
     }
 }
-
 
 void Scene::FixedUpdate() const
 {
@@ -110,11 +110,11 @@ void Scene::RenderGUI() const
     }
 }
 
+
 void Scene::Add(std::unique_ptr<GameObject> object)
 {
     m_ObjectsPendingAdd.emplace_back(std::move(object));
 }
-
 
 void Scene::RemoveAll() const
 {

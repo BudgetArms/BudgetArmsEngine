@@ -31,6 +31,7 @@ bae::Audio::~Audio()
     MIX_DestroyAudio(m_Audio);
 }
 
+
 MIX_Audio* bae::Audio::GetAudio() const
 {
     return m_Audio;

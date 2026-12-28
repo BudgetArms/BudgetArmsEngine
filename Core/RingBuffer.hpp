@@ -19,6 +19,7 @@ namespace bae
         RingBuffer& operator=(const RingBuffer&) = delete;
         RingBuffer& operator=(RingBuffer&&)      = delete;
 
+
         bool Push(const T& item);
         bool Pop(T& item);
         // bool Resize(int size);
@@ -43,6 +44,7 @@ bae::RingBuffer<T>::RingBuffer(size_t capacity)
 {
     m_Buffer.resize(capacity);
 }
+
 
 template<typename T>
 bool bae::RingBuffer<T>::Push(const T& item)

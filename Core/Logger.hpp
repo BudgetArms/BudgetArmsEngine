@@ -99,6 +99,7 @@ namespace bae
 
         static void CreateLogFile(const std::string& gameName);
 
+
         inline static bool m_bIsInitialized{};
         inline static LogVerbosity m_LogVerbosity{ LogVerbosity::Normal };
         inline static Color m_LogColor{ Color::White };

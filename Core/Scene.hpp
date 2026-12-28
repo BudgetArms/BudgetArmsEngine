@@ -48,6 +48,7 @@ namespace bae
         explicit Scene(const std::string& name);
 
         friend Scene& SceneManager::CreateScene(const std::string& name);
+
         void Remove(const std::unique_ptr<GameObject>& object);
 
 

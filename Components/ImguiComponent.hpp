@@ -22,6 +22,7 @@ namespace bae
         ImguiComponent& operator=(const ImguiComponent&) = delete;
         ImguiComponent& operator=(ImguiComponent&&)      = delete;
 
+
         void RenderGUI() override = 0;
     };
 }

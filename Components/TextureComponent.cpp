@@ -15,6 +15,7 @@ TextureComponent::TextureComponent(GameObject& owner, const std::string& filenam
     SetTexture(filename);
 }
 
+
 void TextureComponent::Render() const
 {
     if(m_Texture)

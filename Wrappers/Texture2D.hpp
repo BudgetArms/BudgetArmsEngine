@@ -1,4 +1,5 @@
 ﻿#pragma once
+
 #include <string>
 
 #include <glm/vec2.hpp>
@@ -8,9 +9,6 @@ struct SDL_Texture;
 
 namespace bae
 {
-    /**
-     * Simple RAII wrapper for an SDL_Texture
-     */
     class Texture2D final
     {
     public:

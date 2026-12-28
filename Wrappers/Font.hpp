@@ -7,9 +7,6 @@ struct TTF_Font;
 
 namespace bae
 {
-    /**
-     * Simple RAII wrapper for a _TTF_Font
-     */
     class Font final
     {
     public:

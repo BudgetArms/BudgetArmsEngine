@@ -14,6 +14,7 @@ namespace bae
         explicit LoggingSoundSystem(std::unique_ptr<SoundSystem> soundSystem);
         ~LoggingSoundSystem() override;
 
+
         [[nodiscard]] SoundID LoadSound(const std::string& path) override;
 
         [[nodiscard]] ActiveSoundID Play(SoundID soundId) override;

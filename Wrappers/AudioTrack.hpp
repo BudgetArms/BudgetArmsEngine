@@ -5,9 +5,6 @@
 
 namespace bae
 {
-    /**
-     * Simple RAII wrapper for a Mix_Track
-     */
     class AudioTrack final
     {
     public:

@@ -153,6 +153,7 @@ bae::BudgetEngine::~BudgetEngine()
     SDL_Quit();
 }
 
+
 void bae::BudgetEngine::Run(const std::function<void()>& load)
 {
     load();

@@ -21,7 +21,6 @@ bae::Texture2D::Texture2D(SDL_Texture* texture) :
     }
 }
 
-
 bae::Texture2D::Texture2D(const std::string& fullPath)
 {
     SDL_Surface* surface = SDL_LoadPNG(fullPath.c_str());

@@ -34,6 +34,7 @@ namespace bae
         void SetColumns(int nrColumns);
         void SetSprites(int nrSprites);
 
+
         int m_Index{};
 
         bool m_bUseParentLocation{ true };

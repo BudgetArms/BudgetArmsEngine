@@ -6,9 +6,6 @@
 
 namespace bae
 {
-    /**
-     * Simple RAII wrapper for a MIX_Audio
-     */
     class Audio final
     {
     public:

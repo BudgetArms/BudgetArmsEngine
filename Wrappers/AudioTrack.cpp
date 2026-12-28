@@ -24,6 +24,7 @@ bae::AudioTrack::~AudioTrack()
     MIX_DestroyTrack(m_Track);
 }
 
+
 MIX_Track* bae::AudioTrack::GetTrack() const
 {
     return m_Track;

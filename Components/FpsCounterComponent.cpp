@@ -10,6 +10,7 @@
 
 using namespace bae;
 
+
 FpsTextComponent::FpsTextComponent(GameObject& owner, std::shared_ptr<Font> font, const Color& color) :
     TextComponent(owner, "FPS: xxx", std::move(font))
 {
@@ -29,6 +30,7 @@ void FpsTextComponent::Update()
         SetText("FPS: " + std::to_string(fps));
     }
 }
+
 
 void FpsTextComponent::Render() const
 {

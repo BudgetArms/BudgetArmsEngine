@@ -23,6 +23,7 @@ Component::~Component()
     }
 }
 
+
 void Component::Destroy()
 {
     m_bIsMarkedForDeletion = true;

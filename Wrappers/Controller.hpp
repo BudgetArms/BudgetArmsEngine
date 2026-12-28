@@ -2,7 +2,6 @@
 
 #include <memory>
 
-
 #include "Commands/Command.hpp"
 #include "Managers/InputManager.hpp"
 

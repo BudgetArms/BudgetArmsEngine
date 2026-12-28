@@ -46,6 +46,7 @@ SpriteComponent::SpriteComponent(GameObject& owner, const std::string& filename,
     SetTexture(filename);
 }
 
+
 void SpriteComponent::Render() const
 {
     if(!m_Texture)

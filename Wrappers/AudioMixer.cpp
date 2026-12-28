@@ -25,6 +25,7 @@ bae::AudioMixer::~AudioMixer()
     MIX_DestroyMixer(m_Mixer);
 }
 
+
 MIX_Mixer* bae::AudioMixer::GetMixer() const
 {
     return m_Mixer;

@@ -14,6 +14,7 @@ namespace bae
         SpriteSheet(const std::filesystem::path& file, const SDL_FRect& srcRect,
                     int nrColumns, int nrSprites, const glm::ivec2& srcOffset = {});
 
+
         void Render() const;
 
 
@@ -22,7 +23,6 @@ namespace bae
 
         void PreviousSprite();
         void NextSprite();
-
         int m_Index{};
 
         bool m_bUseParentLocation{ true };

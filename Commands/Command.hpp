@@ -19,5 +19,3 @@ namespace bae
         [[nodiscard]] virtual bool IsValid() const { return true; }
     };
 }
-
-
