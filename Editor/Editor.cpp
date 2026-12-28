@@ -3,6 +3,7 @@
 #include <imgui.h>
 #include <imgui_impl_sdl3.h>
 #include <imgui_impl_sdlrenderer3.h>
+#include <imgui_internal.h>
 
 #include "Core/Logger.hpp"
 #include "Core/Renderer.hpp"
@@ -21,21 +22,36 @@ void Editor::Init()
 
     m_bIsInitialized = true;
 
-    // Yes
+
+    Renderer& renderer = Renderer::GetInstance();
+    if(!renderer.IsInitialized())
+    {
+        Logger::LogError("Renderer should be initialized before editor");
+        return;
+    }
+
+    SDL_Window* window        = renderer.GetSDLWindow();
+    SDL_Renderer* sdlRenderer = renderer.GetSDLRenderer();
+
+
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
 
-    SDL_Window* window     = Renderer::GetInstance().GetSDLWindow();
-    SDL_Renderer* renderer = Renderer::GetInstance().GetSDLRenderer();
+    // Enabled docking & viewports
+    ImGuiIO& io    = ImGui::GetIO();
+    io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+    io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 
-    const bool success = ImGui_ImplSDL3_InitForSDLRenderer(window, renderer);
-    ImGui_ImplSDLRenderer3_Init(renderer);
+
+    const bool success = ImGui_ImplSDL3_InitForSDLRenderer(window, sdlRenderer);
     if(!success)
     {
-        Logger::LogFatal("Failed to create ImGui");
+        Logger::LogError("Failed to create ImGui");
         m_bIsInitialized = false;
         return;
     }
+
+    ImGui_ImplSDLRenderer3_Init(sdlRenderer);
 }
 
 void Editor::Destroy()
