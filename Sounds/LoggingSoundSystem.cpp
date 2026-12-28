@@ -1,6 +1,5 @@
 ﻿#include "LoggingSoundSystem.hpp"
 
-#include "Core/HelperFunctions.hpp"
 #include "Core/Logger.hpp"
 #include "Sounds/NullSoundSystem.hpp"
 

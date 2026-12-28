@@ -1,7 +1,6 @@
 #include "AudioMixer.hpp"
 
 #include <filesystem>
-#include <stdexcept>
 
 #include <SDL3_mixer/SDL_mixer.h>
 

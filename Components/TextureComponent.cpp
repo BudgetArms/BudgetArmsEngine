@@ -3,7 +3,6 @@
 #include "Core/GameObject.hpp"
 #include "Core/Renderer.hpp"
 #include "Managers/ResourceManager.hpp"
-#include "Wrappers/Texture2D.hpp"
 
 
 using namespace bae;

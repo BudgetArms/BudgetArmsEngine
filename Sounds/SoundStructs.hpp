@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include <functional>
-#include <stdexcept>
 
 #include "Core/HelperFunctions.hpp"
 
