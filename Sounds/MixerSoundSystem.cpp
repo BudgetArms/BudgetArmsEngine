@@ -1,6 +1,6 @@
 ﻿#include "MixerSoundSystem.hpp"
 
-#if _DEBUG && __has_include(<vld.h>)
+#if !NDEBUG && __has_include(<vld.h>)
 #include <vld.h>
 #endif
 
@@ -46,14 +46,14 @@ namespace
     public:
         VldPause()
         {
-            #if _DEBUG && __has_include(<vld.h>)
+            #if !NDEBUG && __has_include(<vld.h>)
             VLDGlobalDisable();
             #endif
         }
 
         ~VldPause()
         {
-            #if _DEBUG && __has_include(<vld.h>)
+            #if !NDEBUG && __has_include(<vld.h>)
             VLDGlobalEnable();
             #endif
         }

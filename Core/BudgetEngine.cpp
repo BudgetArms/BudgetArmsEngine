@@ -1,5 +1,5 @@
 ﻿// VLD include
-#if _DEBUG && __has_include(<vld.h>)
+#if !NDEBUG && __has_include(<vld.h>)
 #include <vld.h>
 #endif
 
@@ -87,7 +87,7 @@ bae::BudgetEngine::BudgetEngine(const Utils::Window& window)
     }
 
     // Disabled VLD, because MMDevApi.dll leaking (only on my system for some reason)
-    #if _DEBUG && __has_include(<vld.h>)
+    #if !NDEBUG && __has_include(<vld.h>)
     VLDDisable();
     #endif
 
@@ -98,7 +98,7 @@ bae::BudgetEngine::BudgetEngine(const Utils::Window& window)
         SDL_WINDOW_VULKAN
     );
 
-    #if _DEBUG && __has_include(<vld.h>)
+    #if !NDEBUG && __has_include(<vld.h>)
     VLDEnable();
     #endif
 
@@ -108,7 +108,7 @@ bae::BudgetEngine::BudgetEngine(const Utils::Window& window)
         Logger::LogError("Failed to create SDL Vulkan Window, Error: " + std::string(SDL_GetError()));
 
         // Disabled VLD, because MMDevApi.dll leaking (only on my system for some reason)
-        #if _DEBUG && __has_include(<vld.h>)
+        #if !NDEBUG && __has_include(<vld.h>)
         VLDDisable();
         #endif
 
@@ -119,7 +119,7 @@ bae::BudgetEngine::BudgetEngine(const Utils::Window& window)
             SDL_WINDOW_OPENGL
         );
 
-        #if _DEBUG && __has_include(<vld.h>)
+        #if !NDEBUG && __has_include(<vld.h>)
         VLDEnable();
         #endif
 
