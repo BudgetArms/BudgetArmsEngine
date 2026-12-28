@@ -13,7 +13,6 @@ namespace bae
     {
     public:
         explicit TransformComponent(GameObject& owner);
-        ~TransformComponent() override = default;
 
         TransformComponent(const TransformComponent&)            = delete;
         TransformComponent(TransformComponent&&)                 = delete;

@@ -6,7 +6,6 @@ namespace bae
     class Command
     {
     public:
-        explicit Command() = default;
         virtual ~Command() = default;
 
         Command(const Command&)            = delete;

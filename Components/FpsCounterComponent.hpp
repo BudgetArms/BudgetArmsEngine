@@ -15,7 +15,6 @@ namespace bae
         explicit FpsTextComponent(GameObject& owner,
                                   std::shared_ptr<Font> font = nullptr,
                                   const Color& color         = Color::White);
-        ~FpsTextComponent() override = default;
 
         FpsTextComponent(const FpsTextComponent&)            = delete;
         FpsTextComponent(FpsTextComponent&&)                 = delete;

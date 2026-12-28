@@ -10,7 +10,6 @@ namespace bae::Graphs
     class NodeFactory
     {
     public:
-        NodeFactory()          = default;
         virtual ~NodeFactory() = default;
 
         [[nodiscard]] virtual std::unique_ptr<Node> CreateNode(const glm::vec2& Position) const = 0;

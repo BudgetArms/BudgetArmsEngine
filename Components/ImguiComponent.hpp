@@ -15,8 +15,6 @@ namespace bae
         {
         }
 
-        ~ImguiComponent() override = default;
-
         ImguiComponent(const ImguiComponent&)            = delete;
         ImguiComponent(ImguiComponent&&)                 = delete;
         ImguiComponent& operator=(const ImguiComponent&) = delete;

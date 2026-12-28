@@ -10,10 +10,6 @@ namespace bae
     class NullSoundSystem final : public SoundSystem
     {
     public:
-        NullSoundSystem()           = default;
-        ~NullSoundSystem() override = default;
-
-
         [[nodiscard]] SoundID LoadSound(const std::string&) override { return SoundID{}; }
 
         ActiveSoundID Play(SoundID) override { return ActiveSoundID(-1); }

@@ -30,8 +30,6 @@ namespace bae
     class Logger
     {
     public:
-        virtual ~Logger() = default;
-
         Logger(const Logger&)            = delete;
         Logger(Logger&&)                 = delete;
         Logger& operator=(const Logger&) = delete;
@@ -79,8 +77,6 @@ namespace bae
         inline static bool m_bRemoveLogFunctionParameters{ true };
 
     protected:
-        Logger() = default;
-
         [[nodiscard]] static std::string SanitizeFunctionNameSignature(std::string functionName);
 
         static void ForceSetConsoleColor([[maybe_unused]] const Color& color);

@@ -13,7 +13,6 @@ namespace bae
     {
     public:
         Achievement(const std::string& id, unsigned int eventHash, std::function<bool(Subject*)> condition);
-        ~Achievement() = default;
 
         Achievement(const Achievement&)            = delete;
         Achievement(Achievement&&)                 = delete;

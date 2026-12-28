@@ -12,7 +12,8 @@ namespace bae
     {
     public:
         SdlAudioClip(ActiveSoundID activeId, SoundID soundId, MIX_Mixer* mixer, const Audio* audio);
-        ~SdlAudioClip() override; // empty, needed for Pimpl
+        ~SdlAudioClip() override;
+
 
         bool Play() override;
         void Stop() override;
