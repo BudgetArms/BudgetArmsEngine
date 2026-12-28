@@ -54,6 +54,8 @@ add_library(${ENGINE_NAME} STATIC
     "Components/TextureComponent.cpp"
     "Components/TransformComponent.cpp"
 
+    "Editor/Editor.cpp"
+
     "Graphs/AStar.cpp"
     "Graphs/Connection.cpp"
     "Graphs/Enums.hpp"
