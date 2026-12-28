@@ -30,6 +30,7 @@ TextComponent::TextComponent(GameObject& owner, const std::string& text, std::sh
     m_Font = std::move(font);
 }
 
+// in source file bc forward declaration
 TextComponent::~TextComponent() = default;
 
 

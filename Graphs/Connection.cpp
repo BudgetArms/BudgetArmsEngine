@@ -12,6 +12,7 @@ Connection::Connection(const int fromId, const int toId) :
 {
 }
 
+
 int Connection::GetFromNodeId() const
 {
     return m_FromNodeId;

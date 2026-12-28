@@ -48,7 +48,9 @@ Keyboard::Keyboard() :
 {
 }
 
+// in source file bc forward declaration
 Keyboard::~Keyboard() = default;
+
 
 void Keyboard::BeginInput() const
 {

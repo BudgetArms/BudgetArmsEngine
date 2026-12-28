@@ -73,6 +73,7 @@ SdlAudioClip::SdlAudioClip(ActiveSoundID activeId, SoundID soundId, MIX_Mixer* m
 {
 }
 
+// in source file bc forward declaration
 SdlAudioClip::~SdlAudioClip() = default;
 
 
@@ -225,9 +226,8 @@ SdlAudioClip::Impl::Impl(const ActiveSoundID activeSoundId, const SoundID soundI
     SetVolume(m_Volume);
 }
 
-SdlAudioClip::Impl::~Impl()
-{
-}
+// in source file bc forward declaration
+SdlAudioClip::Impl::~Impl() = default;
 
 
 bool SdlAudioClip::Impl::Play()

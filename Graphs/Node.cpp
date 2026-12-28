@@ -9,6 +9,7 @@ Node::Node(const glm::vec2& position) :
 {
 }
 
+
 void Node::Render() const
 {
     Utils::FillCircle(m_Position, m_RenderRadius, m_RenderColor);

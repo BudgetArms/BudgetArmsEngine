@@ -15,6 +15,17 @@
 using namespace bae;
 
 
+InputManager::InputManager() :
+    m_Keyboard{ std::make_unique<Keyboard>() },
+    m_Mouse{ std::make_unique<Mouse>() }
+{
+    m_Controllers.push_back(std::make_unique<Controller>(0));
+}
+
+// in source file bc forward declaration
+InputManager::~InputManager() = default;
+
+
 bool InputManager::ProcessInput() const
 {
     m_Mouse->ProcessInput();
@@ -73,6 +84,7 @@ void InputManager::ClearCommands() const
     }
 }
 
+
 void InputManager::AddController(int controllerIndex)
 {
     m_Controllers.emplace_back(std::make_unique<Controller>(controllerIndex));
@@ -92,14 +104,3 @@ Controller* InputManager::GetController(const int index) const
 
     return m_Controllers[index].get();
 }
-
-
-InputManager::InputManager() :
-    m_Keyboard{ std::make_unique<Keyboard>() },
-    m_Mouse{ std::make_unique<Mouse>() }
-{
-    m_Controllers.push_back(std::make_unique<Controller>(0));
-}
-
-// in source file bc forward declaration
-InputManager::~InputManager() = default;

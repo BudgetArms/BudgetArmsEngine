@@ -56,7 +56,9 @@ Controller::Controller(const int controllerIndex) :
 {
 }
 
+// in source file bc forward declaration
 Controller::~Controller() = default;
+
 
 void Controller::ProcessInput() const
 {

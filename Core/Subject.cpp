@@ -11,6 +11,7 @@ Subject::Subject(GameObject& subjectGameObject) :
 {
 }
 
+
 void Subject::AddObserver(Observer* observer)
 {
     m_Observers.push_back(observer);

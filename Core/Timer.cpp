@@ -11,6 +11,7 @@ Timer::Timer(const float duration) :
 {
 }
 
+
 void Timer::Update()
 {
     if(IsFinished())

@@ -14,6 +14,7 @@ Time::TimePoint::TimePoint(const TimeZone timeZone, const Clock::time_point time
 {
 }
 
+
 void Time::TimePoint::ChangeTimeZone(const TimeZone& timeZone)
 {
     m_TimeZone = timeZone;

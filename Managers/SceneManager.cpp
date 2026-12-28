@@ -5,6 +5,16 @@
 #include "Core/Scene.hpp"
 
 
+bae::SceneManager::~SceneManager()
+{
+    if(!m_bIsDestroyed)
+    {
+        const std::string errorMessage = "Destroy should be called before program close";
+        Logger::LogError(errorMessage);
+        assert(false && (FUNCTION_NAME + errorMessage).c_str());
+    }
+}
+
 void bae::SceneManager::Update() const
 {
     for(const auto& scene : m_Scenes)
@@ -66,6 +76,7 @@ void bae::SceneManager::RenderGUI() const
     }
 }
 
+
 void bae::SceneManager::Destroy()
 {
     m_bIsDestroyed = true;
@@ -86,7 +97,6 @@ bae::Scene& bae::SceneManager::CreateScene(const std::string& name)
 
     return *scene;
 }
-
 
 bae::Scene* bae::SceneManager::GetScene(const std::string& name)
 {
@@ -121,14 +131,4 @@ const std::vector<std::shared_ptr<bae::Scene>>& bae::SceneManager::GetScenes() c
 bool bae::SceneManager::IsDestroyed() const
 {
     return m_bIsDestroyed;
-}
-
-bae::SceneManager::~SceneManager()
-{
-    if(!m_bIsDestroyed)
-    {
-        const std::string errorMessage = "Destroy should be called before program close";
-        Logger::LogError(errorMessage);
-        assert(false && (FUNCTION_NAME + errorMessage).c_str());
-    }
 }

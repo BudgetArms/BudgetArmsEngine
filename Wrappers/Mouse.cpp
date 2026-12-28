@@ -43,7 +43,9 @@ Mouse::Mouse() :
 {
 }
 
+// in source file bc forward declaration
 Mouse::~Mouse() = default;
+
 
 void Mouse::ProcessInput() const
 {

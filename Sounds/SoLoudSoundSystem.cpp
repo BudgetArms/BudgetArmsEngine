@@ -80,6 +80,7 @@ SoLoudSoundSystem::SoLoudSoundSystem() :
 {
 }
 
+// in source file bc forward declaration
 SoLoudSoundSystem::~SoLoudSoundSystem() = default;
 
 

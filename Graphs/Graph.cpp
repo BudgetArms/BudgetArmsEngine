@@ -29,6 +29,7 @@ Graph::Graph(const Graph& other) :
     }
 }
 
+
 const std::vector<std::unique_ptr<Node>>& Graph::GetNodes() const
 {
     return m_Nodes;
