@@ -27,7 +27,7 @@ namespace bae
     };
 
 
-    class Logger
+    class Logger final
     {
     public:
         Logger(const Logger&)            = delete;
