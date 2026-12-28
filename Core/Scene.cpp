@@ -8,6 +8,11 @@
 using namespace bae;
 
 
+Scene::Scene(const std::string& name) :
+    m_Name{ name }
+{
+}
+
 Scene::~Scene()
 {
     for(const std::unique_ptr<GameObject>& uObject : m_Objects)
@@ -156,12 +161,6 @@ bool Scene::IsMarkedForDeletion() const
 {
     return m_bIsMarkedForDeletion;
 }
-
-Scene::Scene(const std::string& name) :
-    m_Name{ name }
-{
-}
-
 
 void Scene::Remove(const std::unique_ptr<GameObject>& object)
 {

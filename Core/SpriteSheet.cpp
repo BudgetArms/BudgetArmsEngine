@@ -96,26 +96,6 @@ void SpriteSheet::Render() const
         scale);
 }
 
-SDL_FRect SpriteSheet::GetCurrentSpriteRect() const
-{
-    const int currentColumn = m_Index % m_NrColumns;
-    const int currentRow    = static_cast<int>(static_cast<float>(m_Index) / static_cast<float>(m_NrColumns));
-
-    const float spriteWidth = (m_SrcRect.w - static_cast<float>(m_NrColumns) * m_SrcOffset.x) / static_cast<float>(
-        m_NrColumns);
-    const float spriteHeight = (m_SrcRect.h - static_cast<float>(m_NrRows) * m_SrcOffset.y) / static_cast<float>(
-        m_NrRows);
-
-
-    return SDL_FRect
-    {
-        .x = m_SrcRect.x + static_cast<float>(currentColumn) * (spriteWidth + m_SrcOffset.x) + m_SrcOffset.x,
-        .y = m_SrcRect.y + static_cast<float>(currentRow) * (spriteHeight + m_SrcOffset.y) + m_SrcOffset.y,
-        .w = spriteWidth,
-        .h = spriteHeight
-    };
-}
-
 void SpriteSheet::PreviousSprite()
 {
     if(m_NrSprites == 1)
@@ -139,4 +119,24 @@ void SpriteSheet::NextSprite()
 
     ++m_Index;
     m_Index %= m_NrSprites;
+}
+
+SDL_FRect SpriteSheet::GetCurrentSpriteRect() const
+{
+    const int currentColumn = m_Index % m_NrColumns;
+    const int currentRow    = static_cast<int>(static_cast<float>(m_Index) / static_cast<float>(m_NrColumns));
+
+    const float spriteWidth = (m_SrcRect.w - static_cast<float>(m_NrColumns) * m_SrcOffset.x) / static_cast<float>(
+        m_NrColumns);
+    const float spriteHeight = (m_SrcRect.h - static_cast<float>(m_NrRows) * m_SrcOffset.y) / static_cast<float>(
+        m_NrRows);
+
+
+    return SDL_FRect
+    {
+        .x = m_SrcRect.x + static_cast<float>(currentColumn) * (spriteWidth + m_SrcOffset.x) + m_SrcOffset.x,
+        .y = m_SrcRect.y + static_cast<float>(currentRow) * (spriteHeight + m_SrcOffset.y) + m_SrcOffset.y,
+        .w = spriteWidth,
+        .h = spriteHeight
+    };
 }

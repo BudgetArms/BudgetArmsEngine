@@ -17,12 +17,12 @@ namespace bae
 
         void Render() const;
 
+        void PreviousSprite();
+        void NextSprite();
 
         [[nodiscard]] SDL_FRect GetCurrentSpriteRect() const;
 
 
-        void PreviousSprite();
-        void NextSprite();
         int m_Index{};
 
         bool m_bUseParentLocation{ true };

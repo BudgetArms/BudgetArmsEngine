@@ -29,6 +29,11 @@ void Component::Destroy()
     m_bIsMarkedForDeletion = true;
 }
 
+GameObject* Component::GetOwner()
+{
+    return m_Owner;
+}
+
 bool Component::IsValid(const Component* component)
 {
     if(component && !component->IsMarkedDeletion())
@@ -37,11 +42,6 @@ bool Component::IsValid(const Component* component)
     }
 
     return false;
-}
-
-GameObject* Component::GetOwner()
-{
-    return m_Owner;
 }
 
 bool Component::IsMarkedDeletion() const

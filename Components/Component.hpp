@@ -27,9 +27,9 @@ namespace bae
 
         void Destroy();
 
+        [[nodiscard]] virtual GameObject* GetOwner();
 
         [[nodiscard]] static bool IsValid(const Component* component);
-        [[nodiscard]] virtual GameObject* GetOwner();
         [[nodiscard]] bool IsMarkedDeletion() const;
 
     private:
