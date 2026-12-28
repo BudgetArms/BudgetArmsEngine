@@ -48,7 +48,7 @@ add_library(${ENGINE_NAME} STATIC
 
     "Components/Component.cpp"
     "Components/FpsCounterComponent.cpp"
-    "Components/ImguiComponent.cpp"
+    "Components/ImguiComponent.hpp"
     "Components/SpriteComponent.cpp"
     "Components/TextComponent.cpp"
     "Components/TextureComponent.cpp"
