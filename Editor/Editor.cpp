@@ -72,6 +72,13 @@ void Editor::BeginFrame()
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
 
+
+    ImGui::DockSpaceOverViewport(
+        0,
+        ImGui::GetMainViewport(),
+        ImGuiDockNodeFlags_PassthruCentralNode
+    );
+
     DrawWindows();
 }
 
