@@ -38,6 +38,7 @@ namespace bae
         void BeginFrame();
         void EndFrame();
 
+        void AddWindow(const EditorWindow& window);
         void AddWindow(const std::string& windowName, DockSlot dockSlot, const std::function<void()>& function);
 
         [[nodiscard]] bool IsInitialized() const;

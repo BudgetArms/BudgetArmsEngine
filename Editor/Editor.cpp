@@ -99,6 +99,11 @@ void Editor::EndFrame()
     ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), sdlRenderer);
 }
 
+void Editor::AddWindow(const EditorWindow& window)
+{
+    m_Windows.push_back(window);
+}
+
 void Editor::AddWindow(const std::string& windowName, const DockSlot dockSlot, const std::function<void()>& function)
 {
     m_Windows.push_back({ .Name = windowName, .Function = function, .Slot = dockSlot });
