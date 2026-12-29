@@ -33,7 +33,6 @@ void Editor::Init()
     SDL_Window* window        = renderer.GetSDLWindow();
     SDL_Renderer* sdlRenderer = renderer.GetSDLRenderer();
 
-    std::remove("imgui.ini"); // remove after testing layout
 
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
