@@ -38,7 +38,8 @@ namespace bae
         void ForceRemoveAll();
 
         [[nodiscard]] std::string GetName() const;
-        std::vector<std::unique_ptr<GameObject>>& GetObjects();
+        [[nodiscard]] std::vector<GameObject*> GetObjects() const;
+        std::vector<std::unique_ptr<GameObject>>& GetObjectsOwned();
 
         void Destroy();
         [[nodiscard]] bool IsMarkedForDeletion() const;

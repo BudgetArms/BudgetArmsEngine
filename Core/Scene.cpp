@@ -147,7 +147,19 @@ std::string Scene::GetName() const
     return m_Name;
 }
 
-std::vector<std::unique_ptr<GameObject>>& Scene::GetObjects()
+std::vector<GameObject*> Scene::GetObjects() const
+{
+    std::vector<GameObject*> objects{};
+
+    for(const std::unique_ptr<GameObject>& uObject : m_Objects)
+    {
+        objects.emplace_back(uObject.get());
+    }
+
+    return objects;
+}
+
+std::vector<std::unique_ptr<GameObject>>& Scene::GetObjectsOwned()
 {
     return m_Objects;
 }
