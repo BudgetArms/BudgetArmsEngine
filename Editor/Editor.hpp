@@ -34,6 +34,7 @@ namespace bae
         void Init();
         void Destroy();
 
+        void Draw();
         void BeginFrame();
         void EndFrame();
 
@@ -42,6 +43,8 @@ namespace bae
         [[nodiscard]] bool IsInitialized() const;
 
     private:
+        void BuildDefaultLayout(ImGuiID dockSpaceId);
+
         void DrawWindows();
 
 

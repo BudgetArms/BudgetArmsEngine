@@ -33,6 +33,7 @@ void Editor::Init()
     SDL_Window* window        = renderer.GetSDLWindow();
     SDL_Renderer* sdlRenderer = renderer.GetSDLRenderer();
 
+    std::remove("imgui.ini"); // remove after testing layout
 
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
@@ -66,20 +67,28 @@ void Editor::Destroy()
     ImGui::DestroyContext();
 }
 
-void Editor::BeginFrame()
+void Editor::Draw()
 {
-    ImGui_ImplSDLRenderer3_NewFrame();
-    ImGui_ImplSDL3_NewFrame();
-    ImGui::NewFrame();
-
+    const ImGuiID dockSpaceId = ImGui::GetID("MainDock");
+    if(!ImGui::DockBuilderGetNode(dockSpaceId))
+    {
+        BuildDefaultLayout(dockSpaceId);
+    }
 
     ImGui::DockSpaceOverViewport(
-        0,
+        dockSpaceId,
         ImGui::GetMainViewport(),
         ImGuiDockNodeFlags_PassthruCentralNode
     );
 
     DrawWindows();
+}
+
+void Editor::BeginFrame()
+{
+    ImGui_ImplSDLRenderer3_NewFrame();
+    ImGui_ImplSDL3_NewFrame();
+    ImGui::NewFrame();
 }
 
 void Editor::EndFrame()
@@ -98,6 +107,40 @@ void Editor::AddWindow(const std::string& windowName, const DockSlot dockSlot, c
 bool Editor::IsInitialized() const
 {
     return m_bIsInitialized;
+}
+
+void Editor::BuildDefaultLayout(const ImGuiID dockSpaceId)
+{
+    ImGui::DockBuilderAddNode(dockSpaceId, ImGuiDockNodeFlags_DockSpace);
+    ImGui::DockBuilderSetNodeSize(dockSpaceId, ImGui::GetMainViewport()->WorkSize);
+
+    ImGuiID center         = dockSpaceId;
+    const auto AddDockSlot = [&](const DockSlot dockSlot, const ImGuiDir direction, const float ratio)
+    {
+        ImGuiID node{};
+        for(const EditorWindow& window : m_Windows)
+        {
+            if(window.Slot != dockSlot)
+            {
+                continue;
+            }
+
+            if(node == 0)
+            {
+                node = ImGui::DockBuilderSplitNode(center, direction, ratio, nullptr, &center);
+            }
+
+            ImGui::DockBuilderDockWindow(window.Name.c_str(), node);
+        }
+    };
+
+    constexpr float dockRatio = 0.20f;
+    AddDockSlot(DockSlot::Left, ImGuiDir_Left, dockRatio);
+    AddDockSlot(DockSlot::Right, ImGuiDir_Right, dockRatio);
+    AddDockSlot(DockSlot::Down, ImGuiDir_Down, dockRatio);
+    AddDockSlot(DockSlot::Up, ImGuiDir_Up, dockRatio);
+
+    ImGui::DockBuilderFinish(dockSpaceId);
 }
 
 void Editor::DrawWindows()
