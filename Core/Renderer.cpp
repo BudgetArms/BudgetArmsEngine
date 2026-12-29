@@ -56,7 +56,10 @@ void bae::Renderer::Render() const
     if(editor.IsInitialized())
     {
         editor.BeginFrame();
+
+        editor.Draw();
         SceneManager::GetInstance().RenderGUI();
+
         editor.EndFrame();
     }
 
