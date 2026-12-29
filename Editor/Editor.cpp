@@ -90,9 +90,9 @@ void Editor::EndFrame()
     ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), sdlRenderer);
 }
 
-void Editor::AddWindow(const std::string& windowName, const std::function<void()>& function)
+void Editor::AddWindow(const std::string& windowName, const DockSlot dockSlot, const std::function<void()>& function)
 {
-    m_Windows.emplace_back(windowName, function);
+    m_Windows.push_back({ .Name = windowName, .Function = function, .Slot = dockSlot });
 }
 
 bool Editor::IsInitialized() const
@@ -104,10 +104,10 @@ void Editor::DrawWindows()
 {
     for(size_t i{}; i < m_Windows.size(); ++i)
     {
-        auto [windowName, function] = m_Windows[i];
-        ImGui::Begin(windowName.c_str(), nullptr, ImGuiWindowFlags_NoCollapse);
+        const EditorWindow& window = m_Windows[i];
+        ImGui::Begin(window.Name.c_str(), nullptr, ImGuiWindowFlags_NoCollapse);
 
-        function();
+        window.Function();
 
         ImGui::End();
     }

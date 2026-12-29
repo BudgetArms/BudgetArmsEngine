@@ -3,11 +3,29 @@
 #include <functional>
 #include <string>
 
+#include <imgui.h>
+
 #include "Singletons/Singleton.hpp"
 
 
 namespace bae
 {
+    enum class DockSlot
+    {
+        Floating,
+        Left,
+        Right,
+        Down,
+        Up
+    };
+
+    struct EditorWindow
+    {
+        std::string Name;
+        std::function<void()> Function;
+        DockSlot Slot;
+    };
+
     class Editor final : public Singleton<Editor>
     {
         friend class Singleton;
@@ -19,7 +37,7 @@ namespace bae
         void BeginFrame();
         void EndFrame();
 
-        void AddWindow(const std::string& windowName, const std::function<void()>& function);
+        void AddWindow(const std::string& windowName, DockSlot dockSlot, const std::function<void()>& function);
 
         [[nodiscard]] bool IsInitialized() const;
 
@@ -28,7 +46,6 @@ namespace bae
 
 
         bool m_bIsInitialized{};
-
-        std::vector<std::pair<std::string, std::function<void()>>> m_Windows{};
+        std::vector<EditorWindow> m_Windows{};
     };
 }
