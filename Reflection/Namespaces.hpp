@@ -14,26 +14,49 @@ namespace bae::Reflection
 
 
     // Get Complete Classes, incomplete classes are ignored 
-    template<std::meta::info NamespaceInfo>
+    template<std::meta::info NamespaceInfo, bool bRecursiveNamespaceSearch>
         requires TemplateArgumentMustBeNamespace<NamespaceInfo>
-    consteval auto GetClassesFromNamespace()
+    consteval void GetClassesFromNamespace(std::vector<std::meta::info>& outClasses)
     {
         std::vector<std::meta::info> classes{};
 
-        constexpr auto context        = std::meta::access_context::unchecked();
-        static constexpr auto members = std::define_static_array(std::meta::members_of(NamespaceInfo, context));
+        constexpr auto context = std::meta::access_context::unchecked();
 
-        template for(constexpr auto member : members)
+        static constexpr auto members = std::define_static_array(std::meta::members_of(NamespaceInfo, context));
+        template for(constexpr std::meta::info member : members)
         {
-            if(std::meta::is_type(member) &&
+            // is class
+            if constexpr(
+                std::meta::is_type(member) &&
                 std::meta::is_class_type(member) &&
                 std::meta::is_complete_type(member)
             )
             {
                 classes.push_back(member);
             }
+
+            // is namespace (for recursive search)
+            if constexpr(
+                std::meta::is_namespace(member) &&
+                !std::meta::is_namespace_alias(member)
+            )
+            {
+                if(bRecursiveNamespaceSearch)
+                {
+                    GetClassesFromNamespace<member, true>(classes);
+                }
+            }
         }
 
+        outClasses = classes;
+    }
+
+    template<std::meta::info NamespaceInfo, bool bRecursiveNamespaceSearch>
+        requires TemplateArgumentMustBeNamespace<NamespaceInfo>
+    consteval auto GetClassesFromNamespace()
+    {
+        std::vector<std::meta::info> classes{};
+        GetClassesFromNamespace<NamespaceInfo, bRecursiveNamespaceSearch>(classes);
         return std::define_static_array(classes);
     }
 
@@ -73,19 +96,18 @@ namespace bae::Reflection
         std::size_t memberCount{};
     };
 
-    template<std::meta::info NamespaceInfo>
+    template<std::meta::info NamespaceInfo, bool bRecursiveNamespaceSearch>
         requires TemplateArgumentMustBeNamespace<NamespaceInfo>
     consteval auto ParseNamespace()
     {
         std::vector<ClassData> classesData{};
 
-        constexpr auto context = std::meta::access_context::unchecked();
-
-        static constexpr auto classes = GetClassesFromNamespace<NamespaceInfo>();
+        static constexpr auto classes = GetClassesFromNamespace<NamespaceInfo, bRecursiveNamespaceSearch>();
         template for(constexpr std::meta::info currentClass : classes)
         {
             std::vector<ClassMemberData> classMembers{};
 
+            constexpr auto context               = std::meta::access_context::unchecked();
             static constexpr auto classVariables = std::define_static_array(
                 std::meta::nonstatic_data_members_of(currentClass, context));
             template for(constexpr std::meta::info currentVariable : classVariables)
