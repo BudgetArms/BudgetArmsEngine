@@ -7,18 +7,30 @@
 
 namespace bae::Reflection
 {
+    // remove_cvref removes references, and constness, from default type
+    template<typename T>
+        requires requires { std::remove_cvref_t<T>{}; }
+    struct Arg
+    {
+        std::remove_cvref_t<T> value{};
+        constexpr T&& get() { return static_cast<T&&>(value); }
+    };
+
     struct DefaultAccess
     {
-        template<typename Class, typename... Args>
+        template<typename Class, typename... Params>
         static consteval bool CanBuild()
         {
-            return requires { Class(Args{}...); };
+            return requires
+            {
+                Class(Arg<Params>{}.get()...);
+            };
         }
 
-        template<typename Class, typename... Args>
+        template<typename Class, typename... Params>
         static constexpr Class Construct()
         {
-            return Class(Args{}...);
+            return Class(Arg<Params>{}.get()...);
         }
     };
 
@@ -53,8 +65,7 @@ namespace bae::Reflection
                 std::vector<std::meta::info> args{ ^^Class };
                 for(std::meta::info param : std::meta::parameters_of(member))
                 {
-                    // remove_cvref removes const, references, pointers, etc to default type
-                    args.push_back(std::meta::remove_cvref(std::meta::type_of(param)));
+                    args.push_back(std::meta::type_of(param));
                 }
 
                 // if it works
