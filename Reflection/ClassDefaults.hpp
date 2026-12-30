@@ -7,10 +7,91 @@
 
 namespace bae::Reflection
 {
+    template<typename Class, typename... Args>
+    concept Buildable = requires
+    {
+        Class(Args{}...);
+    };
+
+    template<typename Class, typename... Args>
+    constexpr Class Construct()
+    {
+        return Class(Args{}...);
+    }
+
+    // Returns a reflection of a suitable Construct<...>, or a null info
     template<typename Class>
-    concept DefaultConstructible = requires 
-    { 
-        Class{}; 
+    consteval std::meta::info FindBuilder()
+    {
+        // default constructor
+        if constexpr(Buildable<Class>)
+        {
+            return ^^Construct<Class>;
+        }
+        else
+        {
+            constexpr auto ctx            = std::meta::access_context::unchecked();
+            static constexpr auto members = std::define_static_array(std::meta::members_of(^^Class, ctx));
+            for(auto member : members)
+            {
+                // if not constructor
+                if(!std::meta::is_constructor(member) || std::meta::is_deleted(member)
+                    || std::meta::is_copy_constructor(member)
+                    || std::meta::is_move_constructor(member)
+                )
+                {
+                    continue;
+                }
+
+                std::vector<std::meta::info> args{ ^^Class };
+                for(std::meta::info param : std::meta::parameters_of(member))
+                {
+                    // remove_cvref removes const, references, pointers, etc to default type
+                    args.push_back(std::meta::remove_cvref(std::meta::type_of(param)));
+                }
+
+                // if it works
+                if(std::meta::extract<bool>(std::meta::substitute(^^Buildable, args)))
+                {
+                    return std::meta::substitute(^^Construct, args);
+                }
+            }
+
+            // this shouldn't happen
+            return std::meta::info{};
+        }
+    }
+
+    template<typename Class>
+    struct DefaultSource
+    {
+        static constexpr auto builder = FindBuilder<Class>();
+
+        static constexpr Class Make()
+            requires (builder != std::meta::info{})
+        {
+            return [:builder:]();
+        }
+    };
+
+
+    template<typename Class>
+    concept HasDefaultSource = requires
+    {
+        DefaultSource<Class>::Make();
+    };
+
+    template<typename Class>
+    concept HasConstexprDefaultSource = HasDefaultSource<Class> && requires
+    {
+        typename std::bool_constant<(void(DefaultSource<Class>::Make()), true)>;
+    };
+
+
+    template<typename Class>
+    concept DefaultConstructible = requires
+    {
+        Class{};
     };
 
     template<typename Class>
@@ -27,21 +108,17 @@ namespace bae::Reflection
 
         consteval
         {
-            std::vector<std::meta::info> members;
+            std::vector<std::meta::info> members{};
 
-            constexpr auto ctx = std::meta::access_context::unchecked();
-
-            constexpr auto sourceMembers = std::define_static_array(std::meta::nonstatic_data_members_of(^^Class, ctx));
+            constexpr std::meta::access_context ctx = std::meta::access_context::unchecked();
+            static constexpr auto sourceMembers     = std::define_static_array(std::meta::nonstatic_data_members_of(^^Class, ctx));
             for(auto member : sourceMembers)
             {
-                members.push_back(
-                    std::meta::data_member_spec(
-                        std::meta::type_of(member),
-                        {
-                            .name = std::meta::identifier_of(member)
-                        }
-                    )
-                );
+                // Adds members variables
+                constexpr std::meta::info dataMemberSpec = std::meta::data_member_spec(
+                    std::meta::type_of(member), { .name = std::meta::identifier_of(member) });
+
+                members.push_back(dataMemberSpec);
             }
 
             std::meta::define_aggregate(^^Values, members);
@@ -50,29 +127,23 @@ namespace bae::Reflection
 
         static constexpr Values CreateDefaults()
         {
-            Class source{};
-            Values result{};
-
-            constexpr auto ctx = std::meta::access_context::unchecked();
-
-            constexpr auto sourceMembers  = std::define_static_array(
+            constexpr auto ctx            = std::meta::access_context::unchecked();
+            static constexpr auto members = std::define_static_array(
                 std::meta::nonstatic_data_members_of(^^Class, ctx));
-            constexpr auto defaultMembers = std::define_static_array(
-                std::meta::nonstatic_data_members_of(^^Values, ctx));
 
-            template for (constexpr auto i : std::views::iota(std::size_t{}, sourceMembers.size()))
+            Class source = DefaultSource<Class>::Make();
+
+            return [&]<std::size_t... I>(std::index_sequence<I...>)
             {
-                result.[:defaultMembers[i]:] = source.[:sourceMembers[i]:];
-            }
-
-            return result;
+                return Values{ std::move(source).[:members[I]:]... };
+            }(std::make_index_sequence<members.size()>{});
         }
     };
 
 
-    template<typename Class, 
-        bool = DefaultConstructible<Class>, 
-        bool = ConstexprDefaultConstructible<Class>>
+    template<typename Class,
+             bool = HasDefaultSource<Class>,
+             bool = HasConstexprDefaultSource<Class>>
     struct ClassDefaults;
 
 
