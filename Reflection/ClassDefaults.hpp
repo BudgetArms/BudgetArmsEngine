@@ -7,26 +7,33 @@
 
 namespace bae::Reflection
 {
-    template<typename Class, typename... Args>
-    concept Buildable = requires
+    struct DefaultAccess
     {
-        Class(Args{}...);
+        template<typename Class, typename... Args>
+        static consteval bool CanBuild()
+        {
+            return requires { Class(Args{}...); };
+        }
+
+        template<typename Class, typename... Args>
+        static constexpr Class Construct()
+        {
+            return Class(Args{}...);
+        }
     };
 
     template<typename Class, typename... Args>
-    constexpr Class Construct()
-    {
-        return Class(Args{}...);
-    }
+    concept Buildable = DefaultAccess::CanBuild<Class, Args...>();
 
-    // Returns a reflection of a suitable Construct<...>, or a null info
+
+    // Returns reflection info for constructor, and null info if impossible
     template<typename Class>
     consteval std::meta::info FindBuilder()
     {
         // default constructor
         if constexpr(Buildable<Class>)
         {
-            return ^^Construct<Class>;
+            return ^^DefaultAccess::Construct<Class>;
         }
         else
         {
@@ -53,7 +60,7 @@ namespace bae::Reflection
                 // if it works
                 if(std::meta::extract<bool>(std::meta::substitute(^^Buildable, args)))
                 {
-                    return std::meta::substitute(^^Construct, args);
+                    return std::meta::substitute(^^DefaultAccess::Construct, args);
                 }
             }
 
