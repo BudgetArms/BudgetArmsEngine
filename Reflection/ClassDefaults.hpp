@@ -46,7 +46,7 @@ namespace bae::Reflection
 
             std::meta::define_aggregate(^^Values, members);
         }
-        
+
 
         static constexpr Values CreateDefaults()
         {
@@ -79,25 +79,25 @@ namespace bae::Reflection
     // Compile-time Implementation
     template<typename Class>
     struct ClassDefaults<Class, true, true> :
-        ClassDefaultValues<Class>::Values
+            ClassDefaultValues<Class>::Values
     {
-        using Values = typename ClassDefaultValues<Class>::Values; 
- 
-        consteval ClassDefaults() : 
+        using Values = typename ClassDefaultValues<Class>::Values;
+
+        consteval ClassDefaults() :
             Values(ClassDefaultValues<Class>::CreateDefaults())
         {
         }
     };
-    
+
     // Runtime Implementation
     template<typename Class>
     struct ClassDefaults<Class, true, false> :
-        ClassDefaultValues<Class>::Values
+            ClassDefaultValues<Class>::Values
     {
         using Values = typename ClassDefaultValues<Class>::Values;
 
-        constexpr ClassDefaults() : 
-            Values(Init()) 
+        constexpr ClassDefaults() :
+            Values(Init())
         {
         }
 
@@ -117,7 +117,7 @@ namespace bae::Reflection
             }
         }
     };
-    
+
     // No Default Constructor
     template<typename Class>
     struct ClassDefaults<Class, false, false>
@@ -125,10 +125,9 @@ namespace bae::Reflection
         consteval
         {
             std::string errorMessage = "Class ";
-            errorMessage += std::meta::identifier_of(^^Class);
-            errorMessage += " Constructor doesn't have a default constructor, so cannot create a ClassDefault";
+            errorMessage             += std::meta::identifier_of(^^Class);
+            errorMessage             += " Constructor doesn't have a default constructor, so cannot create a ClassDefault";
             throw std::meta::exception(errorMessage, ^^Class);
         }
-    }; 
-
+    };
 }
