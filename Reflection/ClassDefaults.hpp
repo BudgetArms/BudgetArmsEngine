@@ -115,10 +115,12 @@ namespace bae::Reflection
 
         consteval
         {
+            // clang-format off
             std::vector<std::meta::info> members{};
 
             constexpr std::meta::access_context ctx = std::meta::access_context::unchecked();
-            static constexpr auto sourceMembers     = std::define_static_array(std::meta::nonstatic_data_members_of(^^Class, ctx));
+            static constexpr auto sourceMembers     = std::define_static_array(
+                std::meta::nonstatic_data_members_of(^^Class, ctx));
             for(auto member : sourceMembers)
             {
                 // Adds members variables
@@ -129,6 +131,7 @@ namespace bae::Reflection
             }
 
             std::meta::define_aggregate(^^Values, members);
+        // clang-format on
         }
 
 
@@ -159,7 +162,7 @@ namespace bae::Reflection
     struct ClassDefaults<Class, true, true> :
             ClassDefaultValues<Class>::Values
     {
-        using Values = typename ClassDefaultValues<Class>::Values;
+        using Values = ClassDefaultValues<Class>::Values;
 
         consteval ClassDefaults() :
             Values(ClassDefaultValues<Class>::CreateDefaults())
@@ -172,7 +175,7 @@ namespace bae::Reflection
     struct ClassDefaults<Class, true, false> :
             ClassDefaultValues<Class>::Values
     {
-        using Values = typename ClassDefaultValues<Class>::Values;
+        using Values = ClassDefaultValues<Class>::Values;
 
         constexpr ClassDefaults() :
             Values(Init())
@@ -202,10 +205,13 @@ namespace bae::Reflection
     {
         consteval
         {
+            // clang-format off
             std::string errorMessage = "Class ";
             errorMessage             += std::meta::identifier_of(^^Class);
-            errorMessage             += " Constructor doesn't have a default constructor, so cannot create a ClassDefault";
+            errorMessage             += " Constructor doesn't have a default constructor, ";
+            errorMessage             += "so cannot create a ClassDefault";
             throw std::meta::exception(errorMessage, ^^Class);
+        // clang-format on
         }
     };
 }
