@@ -115,7 +115,7 @@ namespace bae::Reflection
             for(auto member : sourceMembers)
             {
                 // Adds members variables
-                constexpr std::meta::info dataMemberSpec = std::meta::data_member_spec(
+                std::meta::info dataMemberSpec = std::meta::data_member_spec(
                     std::meta::type_of(member), { .name = std::meta::identifier_of(member) });
 
                 members.push_back(dataMemberSpec);
