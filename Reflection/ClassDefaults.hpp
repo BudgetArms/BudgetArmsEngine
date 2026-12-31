@@ -14,7 +14,7 @@ namespace bae::Reflection
     template<typename To, typename From>
     constexpr void MoveInto(To& to, From&& from);
 
-    template<typename Class>
+    template<typename Class, bool IsStatic>
     struct ClassDefaultValues
     {
         struct Values;
@@ -30,8 +30,14 @@ namespace bae::Reflection
             for(auto member : sourceMembers)
             {
                 // Adds members variables
-                std::meta::info dataMemberSpec = std::meta::data_member_spec(
-                    std::meta::type_of(member), { .name = std::meta::identifier_of(member) });
+                std::meta::info dataMember = std::meta::type_of(member);
+                if(IsStatic)
+                {
+                    dataMember = ToStaticType(std::meta::type_of(member));
+                }
+
+                std::meta::info dataMemberSpec = std::meta::data_member_spec(dataMember, 
+                    { .name = std::meta::identifier_of(member) });
 
                 members.push_back(dataMemberSpec);
             }
@@ -53,12 +59,12 @@ namespace bae::Reflection
     // Compile-time Implementation
     template<typename Class>
     struct ClassDefaults<Class, true, true> :
-            ClassDefaultValues<Class>::Values
+            ClassDefaultValues<Class, true>::Values
     {
-        using Values = ClassDefaultValues<Class>::Values;
+        using Values = ClassDefaultValues<Class, true>::Values;
 
         consteval ClassDefaults() :
-            Values(ClassDefaultValues<Class>::CreateDefaults())
+            Values(ClassDefaultValues<Class, true>::CreateDefaults())
         {
         }
     };
@@ -66,9 +72,9 @@ namespace bae::Reflection
     // Runtime Implementation
     template<typename Class>
     struct ClassDefaults<Class, true, false> :
-            ClassDefaultValues<Class>::Values
+            ClassDefaultValues<Class, false>::Values
     {
-        using Values = ClassDefaultValues<Class>::Values;
+        using Values = ClassDefaultValues<Class, false>::Values;
 
         constexpr ClassDefaults() :
             Values(Init())
@@ -108,16 +114,24 @@ constexpr void bae::Reflection::MoveInto(To& to, From&& from)
             MoveInto(to[i], std::move(from[i]));
         }
     }
-    else
+    else if constexpr(std::is_same_v<To, std::remove_cvref_t<From>>)
     {
         to = std::forward<From>(from);
+    }
+    else if constexpr(requires { from.c_str(); }) // std::string to std::string_view
+    {
+        to = To{ std::define_static_string(from), from.size() };
+    }
+    else // std::vector to std::span
+    {
+        to = std::define_static_array(from);
     }
 }
 
 
-template<typename Class>
-constexpr bae::Reflection::ClassDefaultValues<Class>::Values
-    bae::Reflection::ClassDefaultValues<Class>::CreateDefaults()
+template<typename Class, bool IsStatic>
+constexpr bae::Reflection::ClassDefaultValues<Class, IsStatic>::Values
+    bae::Reflection::ClassDefaultValues<Class, IsStatic>::CreateDefaults()
 {
     constexpr auto ctx            = std::meta::access_context::unchecked();
     static constexpr auto members = std::define_static_array(
@@ -129,7 +143,7 @@ constexpr bae::Reflection::ClassDefaultValues<Class>::Values
     return [&]<std::size_t... I>(std::index_sequence<I...>)
     {
         // if member is array
-        if constexpr(HasArrayMember<Class>() && sizeof...(I) > 0)
+        if constexpr((IsStatic || HasArrayMember<Class>()) && sizeof...(I) > 0)
         {
             static constexpr auto valueMembers = std::define_static_array(
                 std::meta::nonstatic_data_members_of(^^Values, std::meta::access_context::unchecked()));
@@ -161,6 +175,6 @@ constexpr bae::Reflection::ClassDefaults<Class, true, false>::Values
     }
     else
     {
-        return ClassDefaultValues<Class>::CreateDefaults();
+        return ClassDefaultValues<Class, false>::CreateDefaults();
     }
 }
