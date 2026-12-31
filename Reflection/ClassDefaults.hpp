@@ -125,17 +125,18 @@ constexpr bae::Reflection::ClassDefaultValues<Class>::Values
 
     Class source = DefaultSource<Class>::Make();
 
+    // Loop over all Class Members, and return as 'Values'
     return [&]<std::size_t... I>(std::index_sequence<I...>)
     {
-        // if array
-        if constexpr((HasArrayMember<Class>() && ... && (I >= 0)))
+        // if member is array
+        if constexpr(HasArrayMember<Class>() && sizeof...(I) > 0)
         {
             static constexpr auto valueMembers = std::define_static_array(
                 std::meta::nonstatic_data_members_of(^^Values, std::meta::access_context::unchecked()));
 
             Values result{};
 
-            // Move result from Values to members
+            // Move members of source into members of result
             (MoveInto(result.[:valueMembers[I]:], std::move(source).[:members[I]:]), ...);
             return result;
         }
