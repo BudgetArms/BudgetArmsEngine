@@ -73,8 +73,10 @@ add_library(${ENGINE_NAME} STATIC
     "Reflection/Access.hpp"
     "Reflection/Category.hpp"
     "Reflection/ClassDefaults.hpp"
+    "Reflection/DefaultConstruction.hpp"
     "Reflection/Namespaces.hpp"
     "Reflection/ToString.hpp"
+    "Reflection/TypeInfo.hpp"
 
     "Singletons/GameTime.hpp"
     "Singletons/Singleton.hpp"
