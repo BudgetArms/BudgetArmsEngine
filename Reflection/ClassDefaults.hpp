@@ -19,19 +19,10 @@ namespace bae::Reflection
     struct DefaultAccess
     {
         template<typename Class, typename... Params>
-        static consteval bool CanBuild()
-        {
-            return requires
-            {
-                Class(Arg<Params>{}.get()...);
-            };
-        }
+        static consteval bool CanBuild();
 
         template<typename Class, typename... Params>
-        static constexpr Class Construct()
-        {
-            return Class(Arg<Params>{}.get()...);
-        }
+        static constexpr Class Construct();
     };
 
     template<typename Class, typename... Args>
@@ -39,6 +30,141 @@ namespace bae::Reflection
 
 
     // Returns reflection info for constructor, and null info if impossible
+    template<typename Class>
+    consteval std::meta::info FindBuilder();
+
+    template<typename Class>
+    struct DefaultSource
+    {
+        static constexpr auto builder = FindBuilder<Class>();
+
+        static constexpr Class Make()
+            requires (builder != std::meta::info{})
+        {
+            return [:builder:]();
+        }
+    };
+
+
+    template<typename Class>
+    concept HasDefaultSource = requires
+    {
+        DefaultSource<Class>::Make();
+    };
+
+    template<typename Class>
+    concept HasConstexprDefaultSource = HasDefaultSource<Class> && requires
+    {
+        typename std::bool_constant<(void(DefaultSource<Class>::Make()), true)>;
+    };
+
+
+    template<typename To, typename From>
+    constexpr void MoveInto(To& to, From&& from);
+
+
+    template<typename Class>
+    consteval bool HasArrayMember();
+
+    template<typename Class>
+    struct ClassDefaultValues
+    {
+        struct Values;
+
+        consteval
+        {
+            // clang-format off
+            std::vector<std::meta::info> members{};
+
+            constexpr std::meta::access_context ctx = std::meta::access_context::unchecked();
+            static constexpr auto sourceMembers     = std::define_static_array(
+                std::meta::nonstatic_data_members_of(^^Class, ctx));
+            for(auto member : sourceMembers)
+            {
+                // Adds members variables
+                std::meta::info dataMemberSpec = std::meta::data_member_spec(
+                    std::meta::type_of(member), { .name = std::meta::identifier_of(member) });
+
+                members.push_back(dataMemberSpec);
+            }
+
+            std::meta::define_aggregate(^^Values, members);
+        // clang-format on
+        }
+
+        static constexpr Values CreateDefaults();
+    };
+
+
+    template<typename Class,
+             bool = HasDefaultSource<Class>,
+             bool = HasConstexprDefaultSource<Class>>
+    struct ClassDefaults;
+
+
+    // Compile-time Implementation
+    template<typename Class>
+    struct ClassDefaults<Class, true, true> :
+            ClassDefaultValues<Class>::Values
+    {
+        using Values = ClassDefaultValues<Class>::Values;
+
+        consteval ClassDefaults() :
+            Values(ClassDefaultValues<Class>::CreateDefaults())
+        {
+        }
+    };
+
+    // Runtime Implementation
+    template<typename Class>
+    struct ClassDefaults<Class, true, false> :
+            ClassDefaultValues<Class>::Values
+    {
+        using Values = ClassDefaultValues<Class>::Values;
+
+        constexpr ClassDefaults() :
+            Values(Init())
+        {
+        }
+
+    private:
+        static constexpr Values Init();
+    };
+
+    // No Default Constructor
+    template<typename Class>
+    struct ClassDefaults<Class, false, false>
+    {
+        consteval
+        {
+            // clang-format off
+            std::string errorMessage = "Class ";
+            errorMessage             += std::meta::identifier_of(^^Class);
+            errorMessage             += " Constructor doesn't have a default constructor, ";
+            errorMessage             += "so cannot create a ClassDefault";
+            throw std::meta::exception(errorMessage, ^^Class);
+        // clang-format on
+        }
+    };
+
+    // DefaultAccess
+    template<typename Class, typename... Params>
+    consteval bool DefaultAccess::CanBuild()
+    {
+        return requires
+        {
+            Class(Arg<Params>{}.get()...);
+        };
+    }
+
+    template<typename Class, typename... Params>
+    constexpr Class DefaultAccess::Construct()
+    {
+        return Class(Arg<Params>{}.get()...);
+    }
+
+
+    //Yes
     template<typename Class>
     consteval std::meta::info FindBuilder()
     {
@@ -80,44 +206,8 @@ namespace bae::Reflection
         }
     }
 
-    template<typename Class>
-    struct DefaultSource
-    {
-        static constexpr auto builder = FindBuilder<Class>();
 
-        static constexpr Class Make()
-            requires (builder != std::meta::info{})
-        {
-            return [:builder:]();
-        }
-    };
-
-
-    template<typename Class>
-    concept HasDefaultSource = requires
-    {
-        DefaultSource<Class>::Make();
-    };
-
-    template<typename Class>
-    concept HasConstexprDefaultSource = HasDefaultSource<Class> && requires
-    {
-        typename std::bool_constant<(void(DefaultSource<Class>::Make()), true)>;
-    };
-
-
-    template<typename Class>
-    concept DefaultConstructible = requires
-    {
-        Class{};
-    };
-
-    template<typename Class>
-    concept ConstexprDefaultConstructible = requires
-    {
-        typename std::bool_constant<(Class{}, true)>;
-    };
-
+    //
     template<typename To, typename From>
     constexpr void MoveInto(To& to, From&& from)
     {
@@ -132,6 +222,8 @@ namespace bae::Reflection
         }
     }
 
+
+    //
     template<typename Class>
     consteval bool HasArrayMember()
     {
@@ -147,126 +239,52 @@ namespace bae::Reflection
         return false;
     }
 
+    // CLass DefaultValues
     template<typename Class>
-    struct ClassDefaultValues
+    constexpr ClassDefaultValues<Class>::Values ClassDefaultValues<Class>::CreateDefaults()
     {
-        struct Values;
+        constexpr auto ctx            = std::meta::access_context::unchecked();
+        static constexpr auto members = std::define_static_array(
+            std::meta::nonstatic_data_members_of(^^Class, ctx));
 
-        consteval
+        Class source = DefaultSource<Class>::Make();
+
+        return [&]<std::size_t... I>(std::index_sequence<I...>)
         {
-            // clang-format off
-            std::vector<std::meta::info> members{};
-
-            constexpr std::meta::access_context ctx = std::meta::access_context::unchecked();
-            static constexpr auto sourceMembers     = std::define_static_array(
-                std::meta::nonstatic_data_members_of(^^Class, ctx));
-            for(auto member : sourceMembers)
+            // if array
+            if constexpr((HasArrayMember<Class>() && ... && (I >= 0)))
             {
-                // Adds members variables
-                std::meta::info dataMemberSpec = std::meta::data_member_spec(
-                    std::meta::type_of(member), { .name = std::meta::identifier_of(member) });
+                static constexpr auto valueMembers = std::define_static_array(
+                    std::meta::nonstatic_data_members_of(^^Values, std::meta::access_context::unchecked()));
 
-                members.push_back(dataMemberSpec);
-            }
+                Values result{};
 
-            std::meta::define_aggregate(^^Values, members);
-        // clang-format on
-        }
-
-
-        static constexpr Values CreateDefaults()
-        {
-            constexpr auto ctx            = std::meta::access_context::unchecked();
-            static constexpr auto members = std::define_static_array(
-                std::meta::nonstatic_data_members_of(^^Class, ctx));
-
-            Class source = DefaultSource<Class>::Make();
-
-            return [&]<std::size_t... I>(std::index_sequence<I...>)
-            {
-                // if array
-                if constexpr((HasArrayMember<Class>() && ... && (I >= 0)))
-                {
-                    static constexpr auto valueMembers = std::define_static_array(
-                        std::meta::nonstatic_data_members_of(^^Values, std::meta::access_context::unchecked()));
-
-                    Values result{};
-
-                    // Move result from Values to members
-                    (MoveInto(result.[:valueMembers[I]:], std::move(source).[:members[I]:]), ...);
-                    return result;
-                }
-                else
-                {
-                    return Values{ std::move(source).[:members[I]:]... };
-                }
-                //*/
-            }(std::make_index_sequence<members.size()>{});
-        }
-    };
-
-
-    template<typename Class,
-             bool = HasDefaultSource<Class>,
-             bool = HasConstexprDefaultSource<Class>>
-    struct ClassDefaults;
-
-
-    // Compile-time Implementation
-    template<typename Class>
-    struct ClassDefaults<Class, true, true> :
-            ClassDefaultValues<Class>::Values
-    {
-        using Values = ClassDefaultValues<Class>::Values;
-
-        consteval ClassDefaults() :
-            Values(ClassDefaultValues<Class>::CreateDefaults())
-        {
-        }
-    };
-
-    // Runtime Implementation
-    template<typename Class>
-    struct ClassDefaults<Class, true, false> :
-            ClassDefaultValues<Class>::Values
-    {
-        using Values = ClassDefaultValues<Class>::Values;
-
-        constexpr ClassDefaults() :
-            Values(Init())
-        {
-        }
-
-    private:
-        static constexpr Values Init()
-        {
-            if consteval
-            {
-                std::string errorMessage = "Class ";
-                errorMessage += std::meta::identifier_of(^^Class);
-                errorMessage += " Constructor is not constexpr, but the ClassDefault's line is marked as constexpr";
-                throw std::meta::exception(errorMessage, ^^Class);
+                // Move result from Values to members
+                (MoveInto(result.[:valueMembers[I]:], std::move(source).[:members[I]:]), ...);
+                return result;
             }
             else
             {
-                return ClassDefaultValues<Class>::CreateDefaults();
+                return Values{ std::move(source).[:members[I]:]... };
             }
-        }
-    };
+        }(std::make_index_sequence<members.size()>{});
+    }
 
-    // No Default Constructor
+
+    // ClassDefaults, if not constexpr
     template<typename Class>
-    struct ClassDefaults<Class, false, false>
+    constexpr ClassDefaults<Class, true, false>::Values ClassDefaults<Class, true, false>::Init()
     {
-        consteval
+        if consteval
         {
-            // clang-format off
             std::string errorMessage = "Class ";
-            errorMessage             += std::meta::identifier_of(^^Class);
-            errorMessage             += " Constructor doesn't have a default constructor, ";
-            errorMessage             += "so cannot create a ClassDefault";
+            errorMessage += std::meta::identifier_of(^^Class);
+            errorMessage += " Constructor is not constexpr, but the ClassDefault's line is marked as constexpr";
             throw std::meta::exception(errorMessage, ^^Class);
-        // clang-format on
         }
-    };
+        else
+        {
+            return ClassDefaultValues<Class>::CreateDefaults();
+        }
+    }
 }
