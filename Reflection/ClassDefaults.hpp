@@ -118,6 +118,34 @@ namespace bae::Reflection
         typename std::bool_constant<(Class{}, true)>;
     };
 
+    template<typename To, typename From>
+    constexpr void MoveInto(To& to, From&& from)
+    {
+        if constexpr(std::is_array_v<To>)
+        {
+            for(std::size_t i = 0; i < std::extent_v<To>; ++i)
+                MoveInto(to[i], std::move(from[i]));
+        }
+        else
+        {
+            to = std::forward<From>(from);
+        }
+    }
+
+    template<typename Class>
+    consteval bool HasArrayMember()
+    {
+        static constexpr auto members = std::define_static_array(
+            std::meta::nonstatic_data_members_of(^^Class, std::meta::access_context::unchecked()));
+        for(const auto member : members)
+        {
+            if(std::meta::is_array_type(std::meta::type_of(member)))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     template<typename Class>
     struct ClassDefaultValues
@@ -156,7 +184,23 @@ namespace bae::Reflection
 
             return [&]<std::size_t... I>(std::index_sequence<I...>)
             {
-                return Values{ std::move(source).[:members[I]:]... };
+                // if array
+                if constexpr((HasArrayMember<Class>() && ... && (I >= 0)))
+                {
+                    static constexpr auto valueMembers = std::define_static_array(
+                        std::meta::nonstatic_data_members_of(^^Values, std::meta::access_context::unchecked()));
+
+                    Values result{};
+
+                    // Move result from Values to members
+                    (MoveInto(result.[:valueMembers[I]:], std::move(source).[:members[I]:]), ...);
+                    return result;
+                }
+                else
+                {
+                    return Values{ std::move(source).[:members[I]:]... };
+                }
+                //*/
             }(std::make_index_sequence<members.size()>{});
         }
     };
