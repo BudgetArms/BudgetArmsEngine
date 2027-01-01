@@ -72,6 +72,7 @@ add_library(${ENGINE_NAME} STATIC
 
     "Reflection/Access.hpp"
     "Reflection/Category.hpp"
+    "Reflection/Clamp.hpp"
     "Reflection/ClassDefaults.hpp"
     "Reflection/DefaultConstruction.hpp"
     "Reflection/Namespaces.hpp"
