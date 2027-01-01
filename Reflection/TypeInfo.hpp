@@ -6,18 +6,19 @@
 // namespace bae::Reflection::Info
 namespace bae::Reflection
 {
-    template<typename Class>
+    template<typename Class, bool IncludeBases>
     consteval bool HasArrayMember();
+
+    consteval std::vector<std::meta::info> GetDataMembers(std::meta::info type, bool includesBases);
 
     consteval std::meta::info ToStaticType(std::meta::info type);
 }
 
 
-template<typename Class>
+template<typename Class, bool IncludeBases>
 consteval bool bae::Reflection::HasArrayMember()
 {
-    static constexpr auto members = std::define_static_array(
-        std::meta::nonstatic_data_members_of(^^Class, std::meta::access_context::unchecked()));
+    static constexpr auto members = std::define_static_array(GetDataMembers(^^Class, IncludeBases));
     for(const auto member : members)
     {
         if(std::meta::is_array_type(std::meta::type_of(member)))
@@ -28,7 +29,36 @@ consteval bool bae::Reflection::HasArrayMember()
     return false;
 }
 
-consteval std::meta::info bae::Reflection::ToStaticType(std::meta::info typeInfo)
+
+consteval std::vector<std::meta::info> bae::Reflection::GetDataMembers(const std::meta::info type,
+                                                                       const bool includesBases)
+{
+    constexpr auto ctx = std::meta::access_context::unchecked();
+    if(!includesBases)
+    {
+        return std::meta::nonstatic_data_members_of(type, ctx);
+    }
+
+    std::vector<std::meta::info> result{};
+
+    for(const std::meta::info base : std::meta::bases_of(type, ctx))
+    {
+        for(std::meta::info member : GetDataMembers(std::meta::type_of(base), includesBases))
+        {
+            if(!std::ranges::contains(result, member))
+            {
+                result.push_back(member);
+            }
+        }
+    }
+
+    // attach own members
+    result.append_range(std::meta::nonstatic_data_members_of(type, ctx));
+    return result;
+}
+
+
+consteval std::meta::info bae::Reflection::ToStaticType(const std::meta::info typeInfo)
 {
     std::meta::info plainInfo = std::meta::dealias(typeInfo);
     if(std::meta::has_template_arguments(plainInfo))

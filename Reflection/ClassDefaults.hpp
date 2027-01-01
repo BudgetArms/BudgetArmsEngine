@@ -10,11 +10,11 @@
 
 namespace bae::Reflection
 {
-    // todo: put into seperate file, due to being a conversion
+    // todo: put into separate file, due to being a conversion
     template<typename To, typename From>
     constexpr void MoveInto(To& to, From&& from);
 
-    template<typename Class, bool IsStatic>
+    template<typename Class, bool IsStatic, bool IncludesBases>
     struct ClassDefaultValues
     {
         struct Values;
@@ -24,9 +24,7 @@ namespace bae::Reflection
             // clang-format off
             std::vector<std::meta::info> members{};
 
-            constexpr std::meta::access_context ctx = std::meta::access_context::unchecked();
-            static constexpr auto sourceMembers     = std::define_static_array(
-                std::meta::nonstatic_data_members_of(^^Class, ctx));
+            static constexpr auto sourceMembers     = std::define_static_array(GetDataMembers(^^Class, IncludesBases));
             for(auto member : sourceMembers)
             {
                 // Adds members variables
@@ -51,30 +49,31 @@ namespace bae::Reflection
 
 
     template<typename Class,
+             bool IncludesBases = true,
              bool = HasDefaultSource<Class>,
              bool = HasConstexprDefaultSource<Class>>
     struct ClassDefaults;
 
 
     // Compile-time Implementation
-    template<typename Class>
-    struct ClassDefaults<Class, true, true> :
-            ClassDefaultValues<Class, true>::Values
+    template<typename Class, bool IncludesBases>
+    struct ClassDefaults<Class, IncludesBases, true, true> :
+            ClassDefaultValues<Class, true, IncludesBases>::Values
     {
-        using Values = ClassDefaultValues<Class, true>::Values;
+        using Values = ClassDefaultValues<Class, true, IncludesBases>::Values;
 
         consteval ClassDefaults() :
-            Values(ClassDefaultValues<Class, true>::CreateDefaults())
+            Values(ClassDefaultValues<Class, true, IncludesBases>::CreateDefaults())
         {
         }
     };
 
     // Runtime Implementation
-    template<typename Class>
-    struct ClassDefaults<Class, true, false> :
-            ClassDefaultValues<Class, false>::Values
+    template<typename Class, bool IncludesBases>
+    struct ClassDefaults<Class, IncludesBases, true, false> :
+            ClassDefaultValues<Class, false, IncludesBases>::Values
     {
-        using Values = ClassDefaultValues<Class, false>::Values;
+        using Values = ClassDefaultValues<Class, false, IncludesBases>::Values;
 
         constexpr ClassDefaults() :
             Values(Init())
@@ -86,8 +85,8 @@ namespace bae::Reflection
     };
 
     // Failed
-    template<typename Class>
-    struct ClassDefaults<Class, false, false>
+    template<typename Class, bool IncludesBases>
+    struct ClassDefaults<Class, IncludesBases, false, false>
     {
         consteval
         {
@@ -129,21 +128,19 @@ constexpr void bae::Reflection::MoveInto(To& to, From&& from)
 }
 
 
-template<typename Class, bool IsStatic>
-constexpr bae::Reflection::ClassDefaultValues<Class, IsStatic>::Values
-    bae::Reflection::ClassDefaultValues<Class, IsStatic>::CreateDefaults()
+template<typename Class, bool IsStatic, bool IncludesBases>
+constexpr bae::Reflection::ClassDefaultValues<Class, IsStatic, IncludesBases>::Values
+    bae::Reflection::ClassDefaultValues<Class, IsStatic, IncludesBases>::CreateDefaults()
 {
-    constexpr auto ctx            = std::meta::access_context::unchecked();
-    static constexpr auto members = std::define_static_array(
-        std::meta::nonstatic_data_members_of(^^Class, ctx));
+    static constexpr auto members = std::define_static_array(GetDataMembers(^^Class, IncludesBases));
 
     Class source = DefaultSource<Class>::Make();
 
     // Loop over all Class Members, and return as 'Values'
     return [&]<std::size_t... I>(std::index_sequence<I...>)
     {
-        // if member is array
-        if constexpr((IsStatic || HasArrayMember<Class>()) && sizeof...(I) > 0)
+        // if member is an array
+        if constexpr((IsStatic || HasArrayMember<Class, IncludesBases>()) && sizeof...(I) > 0)
         {
             static constexpr auto valueMembers = std::define_static_array(
                 std::meta::nonstatic_data_members_of(^^Values, std::meta::access_context::unchecked()));
@@ -162,9 +159,9 @@ constexpr bae::Reflection::ClassDefaultValues<Class, IsStatic>::Values
 }
 
 
-template<typename Class>
-constexpr bae::Reflection::ClassDefaults<Class, true, false>::Values
-    bae::Reflection::ClassDefaults<Class, true, false>::Init()
+template<typename Class, bool IncludesBases>
+constexpr bae::Reflection::ClassDefaults<Class, IncludesBases, true, false>::Values
+    bae::Reflection::ClassDefaults<Class, IncludesBases, true, false>::Init()
 {
     if consteval
     {
@@ -175,6 +172,6 @@ constexpr bae::Reflection::ClassDefaults<Class, true, false>::Values
     }
     else
     {
-        return ClassDefaultValues<Class, false>::CreateDefaults();
+        return ClassDefaultValues<Class, false, IncludesBases>::CreateDefaults();
     }
 }
