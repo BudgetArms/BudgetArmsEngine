@@ -11,6 +11,9 @@ namespace bae::Reflection
 
     consteval std::vector<std::meta::info> GetDataMembers(std::meta::info type, bool includesBases);
 
+    consteval bool HasDuplicateIdentifier(const std::vector<std::meta::info>& members);
+    consteval std::optional<std::string_view> FindDuplicateIdentifier(const std::vector<std::meta::info>& members);
+
     consteval std::meta::info ToStaticType(std::meta::info type);
 }
 
@@ -55,6 +58,34 @@ consteval std::vector<std::meta::info> bae::Reflection::GetDataMembers(const std
     // attach own members
     result.append_range(std::meta::nonstatic_data_members_of(type, ctx));
     return result;
+}
+
+
+consteval bool bae::Reflection::HasDuplicateIdentifier(const std::vector<std::meta::info>& members)
+{
+    std::optional<std::string_view> duplicateIdentifierOpt = FindDuplicateIdentifier(members);
+    return duplicateIdentifierOpt.has_value();
+}
+
+consteval std::optional<std::string_view> bae::Reflection::FindDuplicateIdentifier(
+    const std::vector<std::meta::info>& members)
+{
+    auto names = members
+            | std::views::transform([](const std::meta::info member)
+            {
+                return std::meta::identifier_of(member);
+            })
+            | std::ranges::to<std::vector>();
+
+    std::ranges::sort(names);
+    const auto duplicate = std::ranges::adjacent_find(names);
+
+    if(duplicate != names.end())
+    {
+        return *duplicate;
+    }
+
+    return std::nullopt;
 }
 
 

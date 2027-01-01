@@ -24,7 +24,18 @@ namespace bae::Reflection
             // clang-format off
             std::vector<std::meta::info> members{};
 
-            static constexpr auto sourceMembers     = std::define_static_array(GetDataMembers(^^Class, IncludesBases));
+            if(HasDuplicateIdentifier(GetDataMembers(^^Class, IncludesBases)))
+            {
+                std::string errorMessage = "ClassDefault<";
+                errorMessage             += std::meta::identifier_of(^^Class);
+                errorMessage             += "> contains a duplicate member \"";
+                errorMessage             += FindDuplicateIdentifier(GetDataMembers(^^Class, IncludesBases)).value();
+                errorMessage             += "\", this is possible due to inheritance.";
+                errorMessage             += " Rename one of the members or set IncludesBases to false.";
+                throw std::meta::exception(errorMessage, ^^Class);
+            }
+
+            static constexpr auto sourceMembers = std::define_static_array(GetDataMembers(^^Class, IncludesBases));
             for(auto member : sourceMembers)
             {
                 // Adds members variables
