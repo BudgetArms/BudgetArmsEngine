@@ -1,6 +1,8 @@
 #pragma once
 
+#include <algorithm>
 #include <meta>
+#include <ranges>
 
 
 // namespace bae::Reflection::Info
