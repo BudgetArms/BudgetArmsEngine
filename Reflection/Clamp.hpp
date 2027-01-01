@@ -24,12 +24,8 @@ namespace bae::Reflection
         {
         }
 
-        [[nodiscard]] T GetMin() const { return Min; }
-        [[nodiscard]] T GetMax() const { return Max; }
-
-    private:
-        T Min{};
-        T Max{};
+        const T Min;
+        const T Max;
     };
 
     template<std::meta::info Reflection>
