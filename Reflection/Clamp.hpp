@@ -34,7 +34,7 @@ namespace bae::Reflection
 
     template<std::meta::info Reflection>
         requires IsDataMember<Reflection>
-    constexpr void ParseClamp();
+    consteval void ParseClamp();
 
     consteval std::vector<std::meta::info> GetClampAnnotations(std::meta::info member);
 }
@@ -42,7 +42,7 @@ namespace bae::Reflection
 
 template<std::meta::info Reflection>
     requires bae::Reflection::IsDataMember<Reflection>
-constexpr void bae::Reflection::ParseClamp()
+consteval void bae::Reflection::ParseClamp()
 {
     static constexpr auto clampAnnotations = std::define_static_array(GetClampAnnotations(Reflection));
 
