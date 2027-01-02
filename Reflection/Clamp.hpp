@@ -24,6 +24,11 @@ namespace bae::Reflection
             Min{ min },
             Max{ max }
         {
+            if(min > max)
+            {
+                const std::string errorMessage = "Clamp Min should not be bigger than Max";
+                throw std::logic_error(errorMessage);
+            }
         }
 
         const T Min;
