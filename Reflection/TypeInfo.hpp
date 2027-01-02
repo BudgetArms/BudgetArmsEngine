@@ -17,6 +17,9 @@ namespace bae::Reflection
     consteval std::optional<std::string_view> FindDuplicateIdentifier(const std::vector<std::meta::info>& members);
 
     consteval std::meta::info ToStaticType(std::meta::info type);
+
+    template<std::meta::info MemberVariableInfo>
+    concept IsDataMember = std::meta::is_nonstatic_data_member(MemberVariableInfo);
 }
 
 
