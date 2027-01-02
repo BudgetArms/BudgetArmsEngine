@@ -24,14 +24,15 @@ namespace bae::Reflection
             if(!isValidCategoryExp)
             {
                 const std::string_view errorMessage = isValidCategoryExp.error();
-                throw errorMessage.data();
+                throw std::logic_error(errorMessage.data());
             }
         }
 
         const char* Name;
 
     private:
-        [[nodiscard]] static constexpr std::expected<void, std::string_view> IsValidCategory(std::string_view textCategory);
+        [[nodiscard]] static constexpr std::expected<void, std::string_view> IsValidCategory(
+            std::string_view textCategory);
 
         static constexpr auto legalSpecialCharacters = std::array
         {
@@ -59,7 +60,10 @@ namespace bae::Reflection
         // Has more than two Categories
         else if constexpr(categoryAnnotations.size() > 1)
         {
-            throw "a function/variable cannot have more than one Category";
+            std::string errorMessage = "Variable (";
+            errorMessage             += std::meta::identifier_of(Reflection);
+            errorMessage             += ") cannot have more than one Category specifier";
+            throw std::logic_error(errorMessage);
         }
         else
         {
@@ -88,11 +92,12 @@ namespace bae::Reflection
 }
 
 
-constexpr std::expected<void, std::string_view> bae::Reflection::Category::IsValidCategory(std::string_view textCategory)
+constexpr std::expected<void, std::string_view> bae::Reflection::Category::IsValidCategory(
+    std::string_view textCategory)
 {
     if(textCategory.empty())
     {
-        return std::unexpected("A category cannot be empty");
+        return std::unexpected("A Category cannot be empty");
     }
 
     constexpr auto IsAlphaNumeric = [](char character) constexpr
@@ -134,18 +139,18 @@ constexpr std::expected<void, std::string_view> bae::Reflection::Category::IsVal
     // if invalid Category
     if(ContainsInvalidCharacter(textCategory.data()))
     {
-        return std::unexpected("A category cannot contain invalid characters");
+        return std::unexpected("Category cannot contain invalid characters");
     }
 
     // Category cannot only have legal special characters, e.g. "- _"
     if(ContainsOnlyLegalSpecialCharacters(textCategory.data()))
     {
-        return std::unexpected("A category cannot contain only special characters");
+        return std::unexpected("Category cannot contain only special characters");
     }
-    
+
     if(textCategory.contains("||"))
     {
-        return std::unexpected("A category cannot contain an empty subcategory, aka ||");
+        return std::unexpected("Category cannot contain an empty subcategory ||");
     }
 
     return {};

@@ -32,7 +32,7 @@ namespace bae::Reflection
                 errorMessage             += FindDuplicateIdentifier(GetDataMembers(^^Class, IncludesBases)).value();
                 errorMessage             += "\", this is possible due to inheritance.";
                 errorMessage             += " Rename one of the members or set IncludesBases to false.";
-                throw std::meta::exception(errorMessage, ^^Class);
+                throw std::logic_error(errorMessage);
             }
 
             static constexpr auto sourceMembers = std::define_static_array(GetDataMembers(^^Class, IncludesBases));
@@ -106,7 +106,7 @@ namespace bae::Reflection
             errorMessage             += std::meta::identifier_of(^^Class);
             errorMessage             += " Constructor doesn't have a default constructor, ";
             errorMessage             += "so cannot create a ClassDefault";
-            throw std::meta::exception(errorMessage, ^^Class);
+            throw std::logic_error(errorMessage);
         // clang-format on
         }
     };
@@ -176,10 +176,10 @@ constexpr bae::Reflection::ClassDefaults<Class, IncludesBases, true, false>::Val
 {
     if consteval
     {
-        std::string errorMessage = "Class ";
-        errorMessage             += std::meta::identifier_of(^^Class);
-        errorMessage             += " Constructor is not constexpr, but the ClassDefault's line is marked as constexpr";
-        throw std::meta::exception(errorMessage, ^^Class);
+        std::string errorMessage = "Class (";
+        errorMessage += std::meta::identifier_of(^^Class);
+        errorMessage += ") Constructor is not constexpr, but the ClassDefault's line is marked as constexpr";
+        throw std::logic_error(errorMessage);
     }
     else
     {
