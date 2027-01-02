@@ -30,6 +30,8 @@ namespace bae::Reflection
         else if constexpr(accessAnnotations.size() > 1)
         {
             std::string errorMessage = "Variable (";
+            errorMessage             += std::meta::identifier_of(std::meta::parent_of(Reflection));
+            errorMessage             += "::";
             errorMessage             += std::meta::identifier_of(Reflection);
             errorMessage             += ") cannot have more than one Access specifier";
             throw std::logic_error(errorMessage);

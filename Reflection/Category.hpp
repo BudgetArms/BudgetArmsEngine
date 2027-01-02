@@ -61,6 +61,8 @@ namespace bae::Reflection
         else if constexpr(categoryAnnotations.size() > 1)
         {
             std::string errorMessage = "Variable (";
+            errorMessage             += std::meta::identifier_of(std::meta::parent_of(Reflection));
+            errorMessage             += "::";
             errorMessage             += std::meta::identifier_of(Reflection);
             errorMessage             += ") cannot have more than one Category specifier";
             throw std::logic_error(errorMessage);

@@ -55,6 +55,8 @@ constexpr void bae::Reflection::ParseClamp()
     else if constexpr(clampAnnotations.size() > 1)
     {
         std::string errorMessage = "Variable (";
+        errorMessage             += std::meta::identifier_of(std::meta::parent_of(Reflection));
+        errorMessage             += "::";
         errorMessage             += std::meta::identifier_of(Reflection);
         errorMessage             += ") cannot have more than one Clamp specifier";
         throw std::logic_error(errorMessage);
@@ -68,12 +70,14 @@ constexpr void bae::Reflection::ParseClamp()
         if constexpr(reflectionType != clampValueType)
         {
             std::string errorMessage = "Variable (";
+            errorMessage             += std::meta::identifier_of(std::meta::parent_of(Reflection));
+            errorMessage             += "::";
             errorMessage             += std::meta::identifier_of(Reflection);
-            errorMessage             += ")'s Clamp Type (";
+            errorMessage             += ") Clamp Type (";
             errorMessage             += std::meta::display_string_of(reflectionType);
             errorMessage             += ") and Variable Type (";
             errorMessage             += std::meta::display_string_of(clampValueType);
-            errorMessage             += ") are not the same";
+            errorMessage             += ") must be the same";
             throw std::logic_error(errorMessage);
         }
     }
